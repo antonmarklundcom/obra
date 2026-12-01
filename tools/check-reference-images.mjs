@@ -28,8 +28,8 @@ for (const entry of entries) {
   }
   if (response.status !== 200) failures.push(`${path}: ${response.status}`);
   const hero = html.match(/<figure class="(?:conversion-media|hero-media)[^>]*>[\s\S]*?<\/figure>/)?.[0] || '';
-  // The homepage hero is now the animated recorrido: its first frame (poster) replaces the old reference photo.
-  const heroSubject = entry.slug === 'home' ? '/assets/hero/media/recorrido-1-terreno-960.webp' : `/assets/images/reference/${entry.slug}-960.webp`;
+  // The homepage hero is now the animated recorrido: its poster (the finished house, where the film ends) replaces the old reference photo.
+  const heroSubject = entry.slug === 'home' ? '/assets/hero/media/recorrido-5-terminaciones-960.webp' : `/assets/images/reference/${entry.slug}-960.webp`;
   if (!hero.includes(heroSubject)) failures.push(`${path}: wrong hero subject`);
   if (entry.slug === 'home' && !/<img\b[^>]*\salt="[^"]{10,}"/.test(hero)) failures.push(`${path}: hero poster lacks alt text`);
   if (!hero.includes('srcset=')) failures.push(`${path}: missing responsive sizes`);

@@ -53,6 +53,16 @@ Its techniques are taken from section 1 of the method file, which was written fr
   Do not merge before the clips have a home, or the live page will request missing files.
 - `tools/hero-record.mjs` records the page (phone and desktop) to `audit-shots/hero/`.
 
+## Film mode (homepage, 2026-12-01)
+Anton rejected the scroll-driven hero for the homepage (too slow). The homepage now uses
+`modes.film` in `app/hero/recorrido.json`: one looping film, `obra-film-{1080,720}.mp4`,
+with cue times for the stage label. `obra_hero_recorrido()` takes the mode from its caller:
+`film` on "/", `scroll` on "/recorrido/". The scroll config stays at the top level of the JSON.
+The film is cut with ffmpeg from the raw clips in `C:/dev/.cache/obra-hero/vid`
+(aereo 2.8x, first 3.2 s of descenso 2.2x, the four stages 2.2x, 3.2 s hold, 0.7 s fade back
+to the first frame; master `film-master.mp4`). If the cut changes, update the cue times.
+The homepage poster is still 5 (finished house); /recorrido/ keeps still 1.
+
 ## Gate changes made on purpose
 - `tools/check-reference-images.mjs`: for the home page it now asserts the new hero poster.
 - `tools/pw-check.mjs`: the LCP preload check also accepts `/assets/hero/media/`.

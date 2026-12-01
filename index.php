@@ -109,7 +109,7 @@ if (in_array($route['type'], ['service', 'child'], true)) {
 // Hero animado ("/" y "/recorrido/"): precarga del primer cuadro y carga de hero.css / hero.js.
 if (in_array($route['type'], ['home', 'recorrido'], true)) {
     $route['hero'] = true;
-    $route['preload'] = obra_hero_poster();
+    $route['preload'] = obra_hero_poster($route['type'] === 'home' ? 'film' : 'scroll'); // '/': la casa terminada; '/recorrido/': el terreno
 }
 
 obra_head($config, $route, $path, $schemas);

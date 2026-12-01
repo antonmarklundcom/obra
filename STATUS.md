@@ -7,31 +7,32 @@ PR https://github.com/antonmarklundcom/obra/pull/30 (open, NOT merged).
 - Checkout at `C:\Projects\obra`, registered in `C:/operation manuals/PROJECTS.json`.
 - Stills: 10 jobs, 20 credits of the 60 cap. Video: 9 jobs on Kling 4.0, 168.75 credits of
   the 250 cap. Every job, prompt, URL and cost: `docs/hero/manifest.json`.
-- Homepage hero and `/recorrido/` (noindex, not in the sitemap):
-  - First paint: same H1, same offer line, WhatsApp button, over the still-1 poster.
+- Homepage hero (changed 2026-12-01 after Anton's review: the scroll-driven version was too slow):
+  a normal one-screen hero with ONE film that plays by itself and loops (16 s: plot from the
+  air, descent, the four stages, finished house). Cut from the existing clips, no new credits.
+  - First paint: same H1, same offer line, WhatsApp button; the still is the finished house.
     No video element and no video request before the page has loaded.
-  - Intro plays once on load (aerial view, then descent to the fixed view) at about 2.8x.
-  - Scroll scrubs four time-lapse clips: Limpieza y nivelación, Fundación, Estructura,
-    Terminaciones. About four screens. Native scroll, forwards and backwards.
-  - End card "Quiero construir" plus an optional "Ver la entrada" clip (camera to the door,
-    door opens).
-  - Phones: same 16:9 clips at 720p cropped to cover; the sticky bottom bar stays visible.
-  - Fallbacks: a clip that fails keeps the stills dissolve for its stage; reduced motion,
-    save-data, slow connections, no JS and very short screens (320x568) get stills only.
-  - Events: `hero_step` per stage and for the door clip, through `t.php`.
-- Checks on 2026-12-01 with the real clips: `bash tools/verify.sh` green including Playwright;
-  `node tools/hero-audit.mjs` PASS (video checks ran in Chrome with H.264).
-- Recordings of the real page: `audit-shots/hero/record-phone-390.mp4` and
-  `record-desktop-1366.mp4` (`node tools/hero-record.mjs` makes them again).
+  - Desktop: the film plays behind the copy. Phones and portrait tablets: the film is a full
+    16:9 band under the header and the copy sits below it (on 320x568 the band is cropped 5:2).
+  - A small label shows the current stage as the film plays.
+  - No video for reduced motion, save-data, slow connections or when it fails: the still stays.
+  - Events through t.php: hero_step with p=film (film started) and p=loop (first full loop).
+- /recorrido/ (noindex, not in the sitemap, nothing links to it) keeps the scroll-driven
+  version: intro, four scrubbed stages, end card, door clip.
+- Checks on 2026-12-01 on the final files: bash tools/verify.sh green including Playwright;
+  node tools/hero-audit.mjs PASS (video checks ran in Chrome with H.264).
+- Recordings of the real page: audit-shots/hero/record-phone-390.mp4 and
+  record-desktop-1366.mp4 (node tools/hero-record.mjs makes them again;
+  --path=/recorrido/ records the scroll version).
 
 ## Running now
 - Nothing. Waiting for Anton to watch the recordings.
 
 ## Needs Anton
-1. Watch the two recordings and say: go, or what to change. Two things to look at:
-   - Estructura: brick gable walls go up before the roof (two attempts gave the same).
-   - Door clip: the roof shifts briefly mid-glide (attempt 2 of 3 is in use).
-2. Media host for the clips (about 31 MB at 720p plus 51 MB at 1080p). obra.com.py uses Hostinger
+1. Watch the film hero (recordings, or http://127.0.0.1:8080/ on the laptop) and say: go, or
+   what to change. The film can be re-cut at no cost (shorter, faster, other order).
+2. Media host. The homepage needs only the film (6 MB at 720p, 12 MB at 1080p); /recorrido/
+   needs the 14 clip files (about 74 MB). obra.com.py uses Hostinger
    nameservers, so an R2 custom domain under obra.com.py is not possible today, and no `R2_*`
    variables are set. Choose: (a) R2 bucket `obra-images` on a domain that is already on
    Cloudflare, or (b) ship the clips inside the Hostinger zip. The clips are not in git until

@@ -1,6 +1,8 @@
-/* Hero "recorrido" de Obra.
-   Core (geometria del escenario, progreso, bucle, carga, medicion, movimiento reducido) + escenas "stills" y "video".
-   Cada elemento visual es una funcion pura del progreso 0..1: corre hacia atras igual que hacia adelante.
+/* Hero "recorrido" de Obra. Dos modos, elegidos por el HTML (cfg.mode):
+   - "film" ("/"): bloque de una pantalla; una pelicula en bucle (escena "film") sobre la casa terminada. Sin scroll ligado.
+   - "scroll" ("/recorrido/"): core con escenario fijo (progreso, bucle, medicion, movimiento reducido) + escenas "stills" y "video".
+   Compartido: geometria del plano, carga con watchdog, capacidades, medicion.
+   En "scroll" cada elemento visual es una funcion pura del progreso 0..1: corre hacia atras igual que hacia adelante.
    El scroll es el nativo: nunca se llama a preventDefault ni se bloquea el body. Todo texto vive en el HTML / JSON. */
 (() => {
   'use strict';
@@ -9,6 +11,7 @@
   let cfg;
   try { cfg = JSON.parse(root.querySelector('[data-rc-config]').textContent); } catch (e) { return; }
 
+  const MODE = cfg.mode === 'film' ? 'film' : 'scroll';
   const $ = sel => root.querySelector(sel);
   const el = {
     track: $('[data-rc-track]'), stage: $('[data-rc-stage]'), plane: $('[data-rc-plane]'),
@@ -16,10 +19,10 @@
     end: $('[data-rc-end]'),
     labels: [...root.querySelectorAll('[data-rc-label]')], segs: [...root.querySelectorAll('[data-rc-seg]')],
   };
-  if (!el.track || !el.stage || !el.plane) return;
+  if (!el.stage || !el.plane || (MODE === 'scroll' && !el.track)) return;
 
-  // Sin overflow-x:clip no se puede devolver a body su comportamiento sticky (ver hero.css): el hero queda en modo simple.
-  const canSticky = !!(window.CSS && CSS.supports && CSS.supports('overflow-x', 'clip'));
+  // Sin overflow-x:clip no se puede devolver a body su comportamiento sticky (ver hero.css): el hero queda en modo simple. Solo "scroll".
+  const canSticky = MODE === 'scroll' && !!(window.CSS && CSS.supports && CSS.supports('overflow-x', 'clip'));
   if (canSticky) document.body.classList.add('rc-page');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); }; // easing de los fundidos
@@ -46,6 +49,37 @@
     sent.add(id);
     try { navigator.sendBeacon('/t.php', JSON.stringify({ e: an.event || 'hero_step', p: id, u: location.pathname, s: '' })); } catch (e) { /* medir nunca rompe la pagina */ }
   };
+
+  // ---------- Compartido por las escenas de video (modos "film" y "scroll") ----------
+  const conn = navigator.connection || {};
+  const videoWanted = () => !conn.saveData && !/^(slow-)?2g$/.test(conn.effectiveType || '');
+  const canPlayH264 = () => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"');
+  let quality = ''; // 1080 o 720: se decide una sola vez
+  const pickQuality = () => quality || (quality = Math.min(screen.width, screen.height) > 767 && el.stage.clientWidth > 1280 && el.stage.clientWidth * (window.devicePixelRatio || 1) > 1400 ? '1080' : '720');
+
+  // <video> de fondo: muted y playsinline como propiedad Y atributo, antes de src (iOS); sin controles, PiP ni cast.
+  function newVideo() {
+    const v = document.createElement('video');
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+    v.playsInline = true; v.setAttribute('playsinline', '');
+    v.disablePictureInPicture = true; v.setAttribute('disablepictureinpicture', '');
+    v.disableRemotePlayback = true; v.setAttribute('disableremoteplayback', '');
+    v.controls = false; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
+    v.className = 'rc-vid';
+    return v;
+  }
+  // Una carga: lista con canplaythrough (o canplay y 3 s de gracia: iOS ignora preload); falla con error o con el watchdog (timeout ms).
+  function loadMedia(v, url, timeout) {
+    return new Promise(resolve => {
+      let timers = [];
+      const done = ok => { timers.forEach(clearTimeout); ['canplaythrough', 'canplay', 'error'].forEach(t => v.removeEventListener(t, on[t])); resolve(ok); };
+      const on = { canplaythrough: () => done(true), canplay: () => timers.push(setTimeout(() => done(true), 3000)), error: () => done(false) };
+      for (const t in on) v.addEventListener(t, on[t]);
+      timers.push(setTimeout(() => done(false), timeout));
+      v.src = url;
+      v.load(); // iOS no carga solo con preload
+    });
+  }
 
   // =====================================================================
   // Escena "stills": las cinco imagenes alineadas al pixel, con fundido entre vecinas.
@@ -114,10 +148,6 @@
   // =====================================================================
   const MAX_VIDEOS = 3, RAMP = 1.2; // RAMP: segundos de clip que dura la rampa de velocidad (1x -> rate -> 1x)
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const conn = navigator.connection || {};
-  const videoWanted = () => !conn.saveData && !/^(slow-)?2g$/.test(conn.effectiveType || '');
-  let quality = ''; // 1080 o 720: se decide una sola vez
-  const pickQuality = () => quality || (quality = Math.min(screen.width, screen.height) > 767 && el.stage.clientWidth > 1280 && el.stage.clientWidth * (window.devicePixelRatio || 1) > 1400 ? '1080' : '720');
 
   function createVideoScene(config) {
     const base = createStillsScene(config);
@@ -132,13 +162,7 @@
     const setOn = (e, on) => { if (!!e.on !== on) { e.on = on; e.v.classList.toggle('is-on', on); } };
 
     function makeVideo(e) {
-      const v = document.createElement('video'), c = e.clip;
-      v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');      // muted como propiedad Y atributo, antes de src (iOS)
-      v.playsInline = true; v.setAttribute('playsinline', '');
-      v.disablePictureInPicture = true; v.setAttribute('disablepictureinpicture', '');
-      v.disableRemotePlayback = true; v.setAttribute('disableremoteplayback', '');
-      v.controls = false; v.preload = 'auto'; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
-      v.className = 'rc-vid';
+      const v = newVideo(), c = e.clip;
       v.style.zIndex = String(c.mode === 'scrub' ? 10 : c.on ? 40 : 30 - introIds.indexOf(c.id)); // intro: el primero encima del segundo
       const first = (config.stills || []).find(s => s.id === (c.stills || {}).start);
       if (c.mode === 'play' && first && !stageIds.includes(first.id)) v.poster = first.src + '-' + (pickQuality() === '1080' ? 1920 : 960) + '.webp'; // primer cuadro sin capa propia: el fundido arranca sobre la imagen
@@ -146,19 +170,7 @@
       return v;
     }
 
-    // Una carga: listo con canplaythrough (o canplay y 3 s de gracia: iOS ignora preload); falla con error o con el watchdog.
-    function tryLoad(e) {
-      return new Promise(resolve => {
-        const v = e.v; let timers = [];
-        const done = ok => { timers.forEach(clearTimeout); ['canplaythrough', 'canplay', 'error'].forEach(t => v.removeEventListener(t, on[t])); resolve(ok); };
-        const on = { canplaythrough: () => done(true), canplay: () => timers.push(setTimeout(() => done(true), 3000)), error: () => done(false) };
-        for (const t in on) v.addEventListener(t, on[t]);
-        timers.push(setTimeout(() => done(false), loadTimeout));
-        const f = e.clip.src;
-        v.src = mediaBase + (f[pickQuality()] || f['720'] || f['1080']);
-        v.load(); // iOS no carga solo con preload
-      });
-    }
+    const tryLoad = e => { const f = e.clip.src; return loadMedia(e.v, mediaBase + (f[pickQuality()] || f['720'] || f['1080']), loadTimeout); };
 
     async function run(e) {
       if (!alive || vids.get(e.id) !== e) return null;
@@ -254,7 +266,7 @@
         ctx = Object.assign(ctx, pctx);
         await base.preload(config, pctx);
         if (!alive) return;
-        if (!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"')) { ctx.degrade(); return; }
+        if (!canPlayH264()) { ctx.degrade(); return; }
         started = true; reconcile();
         for (const id of introIds.concat(scrubIds)) {
           if (!alive) return;
@@ -308,13 +320,120 @@
     };
   }
 
+  // =====================================================================
+  // Escena "film": una pelicula en bucle sobre la imagen de la casa terminada (la imagen queda siempre debajo).
+  //  - preload: crea el <video> (solo tras window load), lo carga con watchdog y resuelve true si puede reproducirse entera.
+  //  - play: arranca o reanuda; el primer arranque abre el fundido imagen -> video cuando ya corre (se oculta el salto del final al principio).
+  //  - stop: pausa. fallback / destroy: quitan el <video>; queda la imagen. Un rechazo de play() o un arranque que se atasca hacen lo mismo.
+  // El tiempo del video sale por ctx.frame (por fotograma si hay requestVideoFrameCallback, si no por rAF).
+  // =====================================================================
+  function createFilmScene(config) {
+    const film = config.film || {};
+    const loadTimeout = film.loadTimeout || 12000;
+    let v = null, ready = false, begun = false, alive = true, gen = 0;
+    let ctx = { frame() {}, begun() {}, degrade() {} };
+
+    const drop = () => { alive = false; gen++; if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); v = null; } };
+    const fail = () => { drop(); ctx.degrade(); };
+    const schedule = f => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => f()) : requestAnimationFrame(f));
+
+    return {
+      async preload(config, pctx) {
+        ctx = Object.assign(ctx, pctx);
+        if (!canPlayH264()) return false;
+        v = newVideo(); v.classList.add('is-film'); v.loop = film.loop !== false;
+        el.plane.appendChild(v);
+        const f = film.src || {};
+        ready = await loadMedia(v, (config.mediaBase || '') + (f[pickQuality()] || f['720'] || f['1080']), loadTimeout);
+        if (alive && !ready) drop();
+        return alive && ready;
+      },
+      render() { /* la pelicula corre sola: no hay nada que dibujar por progreso */ },
+      onStep() { /* las etapas cambian con el tiempo del video (ctx.frame) */ },
+      async play() {
+        if (!alive || !ready) return false;
+        const g = ++gen;
+        const ok = await Promise.race([v.play().then(() => true, () => false), sleep(loadTimeout).then(() => false)]);
+        if (!alive || g !== gen) return false; // pausada o quitada mientras arrancaba
+        if (!ok) { fail(); return false; }
+        if (!begun) { begun = true; v.classList.add('is-on'); ctx.begun(); }
+        const frame = () => { if (!alive || g !== gen) return; ctx.frame(v.currentTime, v.duration); schedule(frame); };
+        schedule(frame);
+        return true;
+      },
+      stop() { gen++; if (v && !v.paused) v.pause(); },
+      fallback() { drop(); return null; },
+      destroy() { drop(); },
+    };
+  }
+
   // ---- Registro de escenas -------------------------------------------------
-  const scenes = { stills: createStillsScene, video: createVideoScene };
-  const makeScene = () => (scenes[videoWanted() ? (cfg.scene || {}).type : 'stills'] || scenes.stills)(cfg);
+  const scenes = { stills: createStillsScene, video: createVideoScene, film: createFilmScene };
+  const makeScene = () => (scenes[MODE === 'film' ? 'film' : videoWanted() ? (cfg.scene || {}).type : 'stills'] || scenes.stills)(cfg);
+
+  // =====================================================================
+  // Core del modo "film": un bloque normal, sin escenario fijo ni scroll ligado (el scroll es siempre el del navegador).
+  // Tras window load pide la pelicula y la deja sonar en bucle; se pausa cuando el hero sale de la vista o la pestana se oculta.
+  // La etiqueta y el avance de etapa salen del tiempo del video por los cues. Sin pelicula (movimiento reducido, ahorro de datos,
+  // red lenta, sin H.264, error o espera larga) queda la imagen de la casa terminada y la etiqueta "05/05 Terminaciones" llena.
+  // =====================================================================
+  function initFilm() {
+    const film = cfg.film || {};
+    const cues = film.cues || [], loopFade = film.loopFade || Infinity;
+    const live = root.querySelector('.rc-hud-top');
+    const fills = el.segs.map(() => 1);
+    let active = el.labels.length - 1, scene = null, loaded = false, started = false, inView = true, prevT = 0;
+    // El plano lo cubre el CSS (object-fit: cover, igual que el recorte 16:9 del escenario fijo): recolocarlo con JS movería el plano tras el primer pintado (CLS).
+    if (stageCfg.focusPortrait != null) root.style.setProperty('--rc-focus', String(stageCfg.focusPortrait * 100) + '%');
+
+    // Etiqueta activa y relleno de cada segmento para el tiempo t del video (d: su duracion).
+    function renderHud(t, d) {
+      const back = t >= loopFade + ((d || loopFade) - loopFade) / 2; // a mitad del fundido de vuelta ya se ve el principio
+      let idx = 0; cues.forEach((c, i) => { if (!back && t >= c.at - 1e-6) idx = i; });
+      if (idx !== active) { el.labels[active].classList.remove('is-active'); el.labels[idx].classList.add('is-active'); active = idx; }
+      el.segs.forEach((seg, k) => {
+        const a = cues[k].at, b = cues[k + 1] ? cues[k + 1].at : loopFade;
+        const f = back ? 0 : clamp((t - a) / (b - a));
+        if (Math.abs(f - fills[k]) > 0.002 || f === 0 || f === 1) { fills[k] = f; seg.firstElementChild.nextElementSibling.style.transform = 'scaleX(' + f.toFixed(3) + ')'; }
+      });
+    }
+    // Solo la imagen: ultima etapa, los cinco segmentos llenos (es lo que dice el CSS sin estilos en linea).
+    function posterHud() {
+      el.labels.forEach((n, i) => n.classList.toggle('is-active', i === el.labels.length - 1)); active = el.labels.length - 1;
+      el.segs.forEach((seg, k) => { fills[k] = 1; seg.firstElementChild.nextElementSibling.style.removeProperty('transform'); });
+    }
+    const dropScene = () => { const s = scene; scene = null; loaded = false; if (s) s.fallback(); posterHud(); };
+    const sync = () => { if (scene && loaded) { if (inView && !document.hidden) scene.play(); else scene.stop(); } };
+    const sceneCtx = {
+      begun: () => emit('film'),
+      frame: (t, d) => { if (prevT > d - 1.5 && t < prevT - 1) emit('loop'); prevT = t; renderHud(t, d); }, // 'loop': primera vuelta completa
+      degrade: dropScene,
+    };
+
+    function start() {
+      if (started || document.readyState !== 'complete') return;
+      started = true;
+      if (mqReduce.matches || !videoWanted()) return;
+      const s = scene = makeScene();
+      (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => {
+        if (scene !== s) return;
+        s.preload(cfg, sceneCtx).then(ok => { if (scene !== s) return; if (ok) { loaded = true; sync(); } else dropScene(); });
+      });
+    }
+
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; sync(); }).observe(root);
+    document.addEventListener('visibilitychange', sync);
+    const onReduce = () => { if (mqReduce.matches) dropScene(); };
+    if (mqReduce.addEventListener) mqReduce.addEventListener('change', onReduce); else if (mqReduce.addListener) mqReduce.addListener(onReduce);
+    addEventListener('load', start);
+    start();
+  }
 
   // =====================================================================
   // Core
   // =====================================================================
+  if (MODE === 'film') { initFilm(); return; } // el modo "film" no usa nada de lo que sigue (escenario fijo, scroll, intro, puerta)
+
   let restored = false, pinned = false, scene = null, p = 0, rendered = -1, target = 0, raf = 0, last = 0, step = -1, loadStarted = false, endShown = false;
   let introDone = false, introActive = false, introY = 0, doorState = '', doorY = 0, endResolve = null, introTimer = 0;
   const endReached = new Promise(r => { endResolve = r; });

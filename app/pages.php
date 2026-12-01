@@ -172,7 +172,7 @@ function obra_page_home(array $config, array $content, array $route): void
 {
     $count = count($content['services']);
     $subCount = array_sum(array_map('count', $content['children']));
-    echo obra_hero_recorrido($config, '/', ['eyebrow' => 'Constructora · ' . $config['area'], 'h1' => $route['h1']]);
+    echo obra_hero_recorrido($config, '/', ['eyebrow' => 'Constructora · ' . $config['area'], 'h1' => $route['h1']], 'film');
     ?>
 
 <section class="trust-band" aria-label="Forma de trabajo"><span>Llave en mano: planos, obra y entrega</span><span>Presupuesto por escrito en guaraníes</span><span>Materiales y terminaciones definidos</span><span>Reportes de avance por etapa</span></section>

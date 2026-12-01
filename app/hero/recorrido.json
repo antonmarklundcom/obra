@@ -14,6 +14,22 @@
     "stickyOnPhone": true,
     "illustrativeNote": "Secuencia ilustrativa de las etapas de una obra."
   },
+  "modes": {
+    "film": {
+      "src": { "1080": "obra-film-1080.mp4", "720": "obra-film-720.mp4" },
+      "poster": "terminaciones",
+      "loop": true,
+      "loadTimeout": 12000,
+      "loopFade": 15.0,
+      "cues": [
+        { "step": "terreno", "at": 0 },
+        { "step": "limpieza", "at": 3.24 },
+        { "step": "fundacion", "at": 5.51 },
+        { "step": "estructura", "at": 7.79 },
+        { "step": "terminaciones", "at": 10.06 }
+      ]
+    }
+  },
   "scene": { "type": "video", "fallback": "stills", "loadTimeout": 12000 },
   "mediaBase": "/assets/hero/media/video/",
   "poster": { "still": "terreno", "width": 1920, "height": 1080, "sizes": "100vw" },
