@@ -68,3 +68,19 @@ The homepage poster is still 5 (finished house); /recorrido/ keeps still 1.
 - `tools/pw-check.mjs`: the LCP preload check also accepts `/assets/hero/media/`.
 - `tools/check-wa.mjs`: skips `.mp4`, `.avif`, `.webm`.
 - `tools/verify.mjs`: the events step covers the new `hero_step` event.
+
+## Parked 2026-12-01: where everything is
+Anton parked this work on 2026-12-01 to spend time, Claude usage and Higgsfield credits elsewhere.
+- Code: `main` (hero merged in PR 30). Not deployed until the zip is uploaded.
+- Review of the whole site: `docs/reports/review-2026-12-01.md` (five main changes, smaller
+  fixes, a `[COMPLETAR]` list). Nothing from it has been built.
+- Source media, two copies: working copy `C:\dev\.cache\obra-hero` (a cache folder: may be
+  cleaned) and archive copy `E:\ai work\Artifacts\obra\2026-12-01\hero-sources`
+  (`src` = still PNGs, `vid` = raw Kling clips and `film-master.mp4`, `encoded-video` = the
+  16 encoded mp4 files, `encode.sh`, `encode-clip.sh`). Copy back to C: before working;
+  never build on E:.
+- Encoded /recorrido/ clips: `assets/hero/media/video/` in the checkout, gitignored.
+- Every generation (job id, prompt, URL, cost): `docs/hero/manifest.json`. Higgsfield
+  result URLs may expire; the local copies are the source of truth.
+- Credits left under the caps Anton set: stills 40 of 60, video 81.25 of 250. A new session
+  needs a new yes from Anton before spending any.

@@ -26,7 +26,7 @@ Updated 2026-12-01. Work: animated hero. PR https://github.com/antonmarklundcom/
   --path=/recorrido/ records the scroll version).
 
 ## Running now
-- Nothing. A general review of obra.com.py by a separate Fable session is proposed (2026-12-01) and starts when Anton starts it.
+- Nothing. Parked by Anton on 2026-12-01. Kickoff notes: "Parked" section in HANDOFF.md.
 
 ## Needs Anton
 1. Upload `C:\Projects\obra-com-py-hostinger-ready-2026-12-01.zip` (43.7 MB, built from main
@@ -40,7 +40,10 @@ Updated 2026-12-01. Work: animated hero. PR https://github.com/antonmarklundcom/
    Cloudflare (obra.com.py uses Hostinger nameservers) and the `R2_*` variables.
 
 ## Next step
-- Anton uploads the zip. Then act on what the review session finds.
+- Anton uploads the zip (and deletes CLAUDE.md and README.md from public_html: the review found
+  both readable on the live site; unverified by the hero session).
+- When work resumes: start from docs/reports/review-2026-12-01.md, section
+  "Recommended order of work".
 
 ## Notes
 - Anton approved the film hero on 2026-12-01 ("looks good for now") and asked for the merge.
