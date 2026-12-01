@@ -15,6 +15,7 @@ storage/*
 !storage/.htaccess
 tools/phpstan.phar
 
-# Hero video clips and previews: not in git until the media host is decided (see STATUS.md)
-/assets/hero/media/video/
+# Hero video: the homepage film is tracked; the /recorrido/ clips (about 74 MB) are not, until they have a media host (see STATUS.md)
+/assets/hero/media/video/*
+!/assets/hero/media/video/obra-film-*.mp4
 /docs/hero/*.mp4

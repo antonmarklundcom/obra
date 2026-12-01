@@ -116,6 +116,15 @@ function obra_hero_recorrido(array $config, string $path, array $opts, string $m
     $js = $film
         ? ['mode' => 'film', 'stage' => $cfg['stage'] ?? [], 'mediaBase' => $cfg['mediaBase'] ?? '', 'film' => $filmCfg, 'analytics' => $cfg['analytics'] ?? []]
         : ['mode' => 'scroll'] + array_diff_key($cfg, ['modes' => 1]);
+    // Con mediaBase local, un clip cuyo archivo no esta en el servidor queda sin src: esa etapa usa el fundido de fotos y no se pide un archivo inexistente.
+    $base = (string) ($cfg['mediaBase'] ?? '');
+    if (!$film && str_starts_with($base, '/') && !str_starts_with($base, '//')) {
+        foreach ((array) ($js['clips'] ?? []) as $i => $clip) {
+            foreach (is_array($clip) ? (array) ($clip['src'] ?? []) : [] as $file) {
+                if (!is_file(dirname(__DIR__) . $base . $file)) { $js['clips'][$i]['src'] = ''; break; }
+            }
+        }
+    }
 
     ob_start();
     ?>

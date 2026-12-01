@@ -170,7 +170,10 @@
       return v;
     }
 
-    const tryLoad = e => { const f = e.clip.src; return loadMedia(e.v, mediaBase + (f[pickQuality()] || f['720'] || f['1080']), loadTimeout); };
+    const tryLoad = e => { // sin src (clip no publicado): falla sin pedir nada y la etapa usa el fundido de fotos
+      const f = e.clip.src || {}, file = f[pickQuality()] || f['720'] || f['1080'];
+      return file ? loadMedia(e.v, mediaBase + file, loadTimeout) : Promise.resolve(false);
+    };
 
     async function run(e) {
       if (!alive || vids.get(e.id) !== e) return null;
