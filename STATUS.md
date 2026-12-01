@@ -1,7 +1,7 @@
 # STATUS: obra.com.py
 
-Updated 2026-12-01. Work: animated hero ("recorrido"). Branch `claude/hero-recorrido-20261201`,
-PR https://github.com/antonmarklundcom/obra/pull/30 (open, NOT merged).
+Updated 2026-12-01. Work: animated hero. PR https://github.com/antonmarklundcom/obra/pull/30 is MERGED into main
+(merge commit 7452a36). NOT deployed yet: the live site changes only when the zip is uploaded.
 
 ## Done
 - Checkout at `C:\Projects\obra`, registered in `C:/operation manuals/PROJECTS.json`.
@@ -26,26 +26,26 @@ PR https://github.com/antonmarklundcom/obra/pull/30 (open, NOT merged).
   --path=/recorrido/ records the scroll version).
 
 ## Running now
-- Nothing. Waiting for Anton to watch the recordings.
+- A separate Fable session is reviewing obra.com.py in general (started 2026-12-01).
 
 ## Needs Anton
-1. Watch the film hero (recordings, or http://127.0.0.1:8080/ on the laptop) and say: go, or
-   what to change. The film can be re-cut at no cost (shorter, faster, other order).
-2. Media host. The homepage needs only the film (6 MB at 720p, 12 MB at 1080p); /recorrido/
-   needs the 14 clip files (about 74 MB). obra.com.py uses Hostinger
-   nameservers, so an R2 custom domain under obra.com.py is not possible today, and no `R2_*`
-   variables are set. Choose: (a) R2 bucket `obra-images` on a domain that is already on
-   Cloudflare, or (b) ship the clips inside the Hostinger zip. The clips are not in git until
-   this is decided, so the PR must not be merged before it.
-3. Proof line next to the button: a real one, or it stays hidden (`cta.proof` in
+1. Upload `C:\Projects\obra-com-py-hostinger-ready-2026-12-01.zip` (43.7 MB, built from main
+   after the merge) to `public_html` on Hostinger. It contains the homepage film (18 MB).
+2. After the upload: open obra.com.py on a phone and a laptop and check that the film plays.
+   Safari, Firefox and real iOS and Android devices were not tested.
+3. Proof line next to the hero button: a real one, or it stays hidden (`cta.proof` in
    `app/hero/recorrido.json` is `[COMPLETAR]`).
-4. After merge: upload the zip to `public_html` (path is added here when it is built).
+4. Optional: a media host for the /recorrido/ clips (about 74 MB, not in git). Until then
+   /recorrido/ shows the stills version on the live site. R2 needs a domain that is on
+   Cloudflare (obra.com.py uses Hostinger nameservers) and the `R2_*` variables.
 
 ## Next step
-- After Anton's go and the host decision: upload or track the clips, set `mediaBase`, re-run
-  both gates, merge PR 30, build the zip with `node tools/package.mjs`.
+- Anton uploads the zip. Then act on what the review session finds.
 
 ## Notes
+- Anton approved the film hero on 2026-12-01 ("looks good for now") and asked for the merge.
+- Live site: the film ships inside the zip; a clip whose file is missing on the server gets no
+  `src` and its stage uses the stills dissolve, so nothing missing is requested.
 - Not tested: Safari, Firefox, real iOS and Android devices.
 - The site header was not sticky anywhere (`overflow-x:hidden` on `html` and `body`).
   It is fixed on the two hero pages only. A site-wide fix is one line in `site.css`.
