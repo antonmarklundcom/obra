@@ -29,15 +29,15 @@ Updated 2026-12-01. Work: animated hero. PR https://github.com/antonmarklundcom/
 - A separate Fable session is reviewing obra.com.py in general (started 2026-12-01).
 
 ## Needs Anton
-1. Upload  (43.7 MB, built from main after
-   the merge) to  on Hostinger. It contains the homepage film (18 MB).
+1. Upload `C:\Projects\obra-com-py-hostinger-ready-2026-12-01.zip` (43.7 MB, built from main
+   after the merge) to `public_html` on Hostinger. It contains the homepage film (18 MB).
 2. After the upload: open obra.com.py on a phone and a laptop and check that the film plays.
    Safari, Firefox and real iOS and Android devices were not tested.
-3. Proof line next to the hero button: a real one, or it stays hidden ( in
-    is ).
+3. Proof line next to the hero button: a real one, or it stays hidden (`cta.proof` in
+   `app/hero/recorrido.json` is `[COMPLETAR]`).
 4. Optional: a media host for the /recorrido/ clips (about 74 MB, not in git). Until then
    /recorrido/ shows the stills version on the live site. R2 needs a domain that is on
-   Cloudflare (obra.com.py uses Hostinger nameservers) and the  variables.
+   Cloudflare (obra.com.py uses Hostinger nameservers) and the `R2_*` variables.
 
 ## Next step
 - Anton uploads the zip. Then act on what the review session finds.
