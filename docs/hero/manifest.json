@@ -1,0 +1,259 @@
+{
+  "_notes": {
+    "project": "obra.com.py animated hero (recorrido)",
+    "generated": "2026-12-01",
+    "tool": "Higgsfield MCP",
+    "stills_model": "nano_banana_2_1, 2k, thinking high, 16:9",
+    "stills_cap_credits": 60,
+    "stills_spent_credits": 18,
+    "ledger_check": "10 Nano Banana 2.1 spends of 2 credits and 1 refund of 2 between 18:42 and 18:56 UTC = 18 net; other spends on the account in that window belong to other sessions",
+    "post": "ffmpeg: scale to 1920x1080 and 960x540, eq contrast 1.04 saturation 0.93 gamma 0.99, slight warm colorbalance, noise alls=4, libwebp q80",
+    "source_pngs": "C:/dev/.cache/obra-hero/src (not committed)",
+    "video": "not generated yet: waits for the spend gate"
+  },
+  "stills": [
+    {
+      "id": "S0",
+      "label": "aerial plot",
+      "job_id": "dc3a1d9a-dea4-426a-bb12-2a0b1048d208",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "55170df0-145f-4d2c-902f-4c8cdbad501e"
+      ],
+      "prompt": "The same place as in this photograph, at the same moment and in the same light, now seen from a drone about 45 metres up and about 60 metres further back, looking down at roughly 40 degrees toward the plot from the same side as the original camera. The same untouched plot is in the centre of the frame, smaller: tall grass, scrub and patches of red earth, the faint footpath, the red dirt road running along its front edge, the big tree at its left corner, the two palms and the mango tree on its right side, the wooden post and wire fence at the back, then open pasture, scattered trees and the low wooded hills on the horizon near the top of the frame. Around it, more open land and a few distant trees; the road continues out of frame on both sides. Same pale blue sky with small cumulus clouds, same natural unsaturated colours. Photorealistic aerial photograph, sharp, real camera look. No people, animals, vehicles or buildings. No text, letters, numbers, logos, watermarks, brand names, signage with words, UI overlays.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_184400_dc3a1d9a-dea4-426a-bb12-2a0b1048d208.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_184400_dc3a1d9a-dea4-426a-bb12-2a0b1048d208.png",
+        "assets/hero/media/recorrido-0-aereo-1920.webp",
+        "assets/hero/media/recorrido-0-aereo-960.webp"
+      ],
+      "post": null
+    },
+    {
+      "id": "S1",
+      "label": "locked view, untouched plot",
+      "job_id": "55170df0-145f-4d2c-902f-4c8cdbad501e",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [],
+      "prompt": "Photorealistic documentary photograph of an untouched vacant residential plot (terreno baldío) at the edge of a small town in Paraguay, late morning. Fixed elevated three-quarter view, camera about 6 metres above ground on a mast, looking slightly down at the plot from its front-left corner, 28mm lens, level horizon placed in the upper third of the frame. The plot fills the centre of the frame: about 15 by 30 metres, flat, covered in tall dry-green grass and low scrub, with patches of deep red lateritic earth showing through, a faint worn footpath. A narrow red-dirt road runs along the front edge in the foreground. Fixed landmarks that frame the plot: on the left edge a large mature lapacho tree with a dark trunk, on the right edge two slender pindó palms and a mango tree, at the back of the plot a line of simple wooden posts with wire fence and behind it open pasture, scattered trees and a low blue-green wooded hill line on the horizon. Soft warm sunlight from the upper left, a pale blue sky with a few small cumulus clouds, slight heat haze. Natural, unsaturated colours, real camera look, fine detail in grass and soil, nothing stylised. Completely empty of people, animals, vehicles and buildings. No text, letters, numbers, logos, watermarks, brand names, signage with words, UI overlays.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_184236_55170df0-145f-4d2c-902f-4c8cdbad501e.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_184236_55170df0-145f-4d2c-902f-4c8cdbad501e.png",
+        "assets/hero/media/recorrido-1-terreno-1920.webp",
+        "assets/hero/media/recorrido-1-terreno-960.webp"
+      ],
+      "post": null
+    },
+    {
+      "id": "S2",
+      "label": "cleared, levelled, staked",
+      "job_id": "4aa63428-b37c-448e-adb6-9ebf0b7376c6",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "55170df0-145f-4d2c-902f-4c8cdbad501e"
+      ],
+      "prompt": "Edit this exact photograph. Keep the camera position, lens, framing, horizon, sky, clouds, light direction, the big tree on the left, the two palms and the mango tree on the right, the fence line, the pasture, the distant hills and the red dirt road in the foreground pixel-identical. Change only the plot in the centre of the frame, between the road and the back fence: the tall grass and scrub have been cleared and the ground levelled into a flat rectangular pad of compacted red earth with faint rake and tyre texture. The outline of a single-storey house is staked out on the pad with short wooden stakes and taut white mason string forming a simple rectangle with one internal division, plus low wooden batter boards at the corners. A small pile of cut brush sits at the back right corner of the plot. Grass remains only along the edges of the plot. Photorealistic, same natural colours as the original. No people, no animals, no vehicles, no machines. No text, letters, numbers, logos, watermarks, brand names, signage with words, UI overlays.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_184346_4aa63428-b37c-448e-adb6-9ebf0b7376c6.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_184346_4aa63428-b37c-448e-adb6-9ebf0b7376c6.png",
+        "assets/hero/media/recorrido-2-limpieza-1920.webp",
+        "assets/hero/media/recorrido-2-limpieza-960.webp"
+      ],
+      "post": null
+    },
+    {
+      "id": "S3",
+      "label": "foundations and slab",
+      "job_id": "221a955e-9610-49e5-8ac1-90bcc3777e57",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "4aa63428-b37c-448e-adb6-9ebf0b7376c6"
+      ],
+      "prompt": "Edit this exact photograph. Keep the camera position, lens, framing, horizon, sky, clouds, light direction and shadows, the big tree on the left, the two palms and the mango tree on the right, the fence line, the brush pile, the pasture, the distant hills, the grass edges and the red dirt road in the foreground pixel-identical. Change only the staked rectangle of red earth in the centre: the stakes, strings and batter boards are gone and in exactly the same footprint there is now a freshly finished house foundation: a low perimeter of stone-and-mortar footing (cimiento de piedra bruta) topped by a smooth grey concrete floor slab (contrapiso) about 30 cm above the ground, with a smaller lower slab at the front for a future porch. Short rusty steel rebar starter bars stick up vertically at the corners and at regular points where columns will go, and a few grey PVC pipe stubs come up through the slab. Beside the slab on the red earth: a neat stack of common red solid bricks, a pile of washed sand and a pile of crushed stone, a few wooden formwork boards laid flat. Photorealistic construction-site photo, same natural colours as the original. No people, no animals, no vehicles, no machines. No text, letters, numbers, logos, watermarks, brand names, signage with words, UI overlays.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_184521_221a955e-9610-49e5-8ac1-90bcc3777e57.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_184521_221a955e-9610-49e5-8ac1-90bcc3777e57.png",
+        "assets/hero/media/recorrido-3-fundacion-1920.webp",
+        "assets/hero/media/recorrido-3-fundacion-960.webp"
+      ],
+      "post": null
+    },
+    {
+      "id": "S4",
+      "label": "structure and roof",
+      "job_id": "80c750f4-dc8c-40e9-b627-8fff79d22675",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "221a955e-9610-49e5-8ac1-90bcc3777e57"
+      ],
+      "prompt": "Edit this exact photograph. Keep the camera position, lens, framing, horizon, sky, clouds, light direction, the big tree on the left, the two palms and the mango tree on the right, the fence line, the brush pile, the pasture, the distant hills, the grass edges and the red dirt road in the foreground pixel-identical. Change only what stands on the concrete slab in the centre: on exactly the same slab footprint there is now the unfinished shell (obra gruesa) of a modest single-storey Paraguayan family house, about 9 by 11 metres, not a mansion. Walls of exposed common red brick (ladrillo común) with visible grey mortar joints, unplastered; grey reinforced-concrete corner columns and a concrete ring beam along the top of the walls; empty rectangular openings for a front door and for windows with concrete lintels, no frames or glass yet. A simple gabled roof (techo a dos aguas) with a low pitch, covered in new terracotta colonial clay tiles (tejas coloniales) on a dark timber structure with visible rafter ends at the eaves. On the lower front slab, a covered front gallery (galería) under the same roof slope, held by four square brick pillars. The house is small enough that the hills and pasture remain visible above and beside it. On the red earth beside it: a smaller remaining stack of red bricks, the sand pile reduced, a few timber boards and a wooden trestle. Photorealistic construction-site photo, same natural colours and sun direction as the original, correct shadows cast by the house. No scaffolding with people, no people, no animals, no vehicles, no machines. No text, letters, numbers, logos, watermarks, brand names, signage with words, UI overlays.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_184638_80c750f4-dc8c-40e9-b627-8fff79d22675.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_184638_80c750f4-dc8c-40e9-b627-8fff79d22675.png",
+        "assets/hero/media/recorrido-4-estructura-1920.webp",
+        "assets/hero/media/recorrido-4-estructura-960.webp"
+      ],
+      "post": "sky band (top 25.5-28.5% feathered) replaced with the S1 sky so clouds match S1-S3"
+    },
+    {
+      "id": "S5",
+      "label": "finished house",
+      "job_id": "4fb21ad1-371f-49e3-b805-1eeabf1e6bb8",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "80c750f4-dc8c-40e9-b627-8fff79d22675"
+      ],
+      "prompt": "Edit this exact photograph. Keep the camera position, lens, framing, horizon, the sky and every cloud exactly as they are, the light direction, the big tree on the left, the two palms and the mango tree on the right, the fence posts, the pasture, the distant hills and the red dirt road in the foreground pixel-identical. Keep the house in exactly the same position, size, shape and roof: same gabled terracotta clay-tile roof, same front gallery with four pillars, same door and window openings. Change only its finish and the ground immediately around it, so it is now a completed, lived-in-ready modest Paraguayan family home: walls plastered smooth and painted warm off-white, with a low band of exposed red brick (zócalo de ladrillo visto) along the base and the four gallery pillars left in neat exposed brick; a solid varnished dark wooden front door, closed; windows with dark frames, clear glass and simple black iron grilles (rejas); a tidy fascia board at the eaves; the gallery floor finished in red clay tiles with one step down. All construction materials, bricks, sand, gravel, boards, trestle and rubble are gone. Around the house a simple young garden: freshly laid green lawn, a narrow path of flat stone slabs from the road to the gallery step, two small shrubs with flowers by the gallery, one small young tree staked near the front right, and a low border of red earth along the lawn edge. Photorealistic real-estate style photograph taken on the same day, same natural colours, correct soft shadows. No people, no animals, no vehicles, no furniture clutter. No text, letters, numbers, logos, watermarks, brand names, signage with words, house numbers, UI overlays.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_184820_4fb21ad1-371f-49e3-b805-1eeabf1e6bb8.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_184820_4fb21ad1-371f-49e3-b805-1eeabf1e6bb8.png",
+        "assets/hero/media/recorrido-5-terminaciones-1920.webp",
+        "assets/hero/media/recorrido-5-terminaciones-960.webp"
+      ],
+      "post": "sky band (top 25.5-28.5% feathered) replaced with the S1 sky so clouds match S1-S3"
+    },
+    {
+      "id": "S6 attempt 1",
+      "label": "front door closed (attempt 1, no result)",
+      "job_id": "7960342f-4ad4-4047-b994-593930efcb7c",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "4fb21ad1-371f-49e3-b805-1eeabf1e6bb8"
+      ],
+      "prompt": "The same house as in this photograph, on the same day in the same light, now photographed from eye level (1.6 metres) standing on the stone path about 4 metres in front of the gallery step, looking straight at the front door, 28mm lens, level camera. The closed varnished dark wooden front door is in the exact centre of the frame, under the timber gallery roof with exposed rafters and terracotta tiles; the red clay tile gallery floor and its step are in the foreground; exposed-brick gallery pillars stand left and right of centre; warm off-white plastered wall with the low exposed red brick base band; one window with dark frame and black iron grille to the right of the door and one to the left; two small wall lamps beside the door; the flowering shrubs at the edge of the gallery; a strip of green lawn and a glimpse of sky and a palm at the far right edge. Same materials, colours and proportions as the reference house. Photorealistic architectural photograph, natural colours, soft shade under the gallery with sunlit lawn. No people, no animals, no vehicles, no furniture. No text, letters, numbers, logos, watermarks, brand names, signage with words, house numbers, UI overlays.",
+      "result_url": null,
+      "credits": 0,
+      "status": "failed (provider filter false positive), refunded",
+      "fetched_status": "nsfw",
+      "files": [],
+      "post": null
+    },
+    {
+      "id": "S6 attempt 2",
+      "label": "front door closed (attempt 2, rejected)",
+      "job_id": "842f5244-0bb9-47a8-9f1b-84c85d7d6b5f",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "4fb21ad1-371f-49e3-b805-1eeabf1e6bb8"
+      ],
+      "prompt": "Architectural exterior photograph of the same small house shown in the reference image, same day and same light, taken from eye level on the stone garden path about four metres in front of the porch, camera level, 28mm lens, looking straight at the entrance. The closed varnished dark wooden front door is centred in the frame under the timber porch roof with exposed rafters and terracotta clay tiles. Red clay tile porch floor with one step in the foreground, exposed-brick porch pillars to the left and right, warm off-white plastered wall with a low exposed red brick base band, one window with a dark frame and black iron grille on each side of the door, two small wall lamps beside the door, flowering shrubs at the porch edge, a strip of green lawn, a little blue sky and part of a palm tree at the far right. Same materials, colours and proportions as the reference house. Photorealistic, natural colours, soft shade under the porch and sunlit lawn. The scene is empty: nobody present, no animals, no vehicles, no furniture. No text, letters, numbers, logos, watermarks, signs or house numbers.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_185304_842f5244-0bb9-47a8-9f1b-84c85d7d6b5f.png",
+      "credits": 2,
+      "status": "rejected: door already open, roof shape differs from S5",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_185304_842f5244-0bb9-47a8-9f1b-84c85d7d6b5f.png"
+      ],
+      "post": null
+    },
+    {
+      "id": "S6",
+      "label": "front door closed",
+      "job_id": "51691a83-41e0-4b23-9af0-ce249a387265",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "4fb21ad1-371f-49e3-b805-1eeabf1e6bb8"
+      ],
+      "prompt": "Architectural photograph of the entrance of the same small house shown in the reference image, same day and same light. The camera stands at eye level on the edge of the covered front porch, two and a half metres from the front door, level, 28mm lens, looking straight at the door. The door is a single-leaf solid varnished dark wooden door with simple raised panels and a plain metal handle, fully closed, centred in the frame. Around it the warm off-white smooth plastered wall with a low exposed red brick base band, one small black wall lamp on each side of the door at head height, and at the left and right edges of the frame part of a window with a dark frame and black iron grille. Above, the underside of the porch roof: a single sloping plane of dark timber rafters and battens with terracotta tile undersides, sloping down toward the camera. Below, the red clay tile porch floor in soft shade with a band of sunlight at the bottom of the frame. One exposed-brick porch pillar partly visible at the far left edge. Photorealistic, natural colours, calm even shade. The scene is empty: nobody present, no animals, no furniture, no doormat with writing. No text, letters, numbers, logos, watermarks, signs or house numbers.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_185409_51691a83-41e0-4b23-9af0-ce249a387265.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_185409_51691a83-41e0-4b23-9af0-ce249a387265.png",
+        "assets/hero/media/recorrido-6-puerta-1920.webp",
+        "assets/hero/media/recorrido-6-puerta-960.webp"
+      ],
+      "post": null
+    },
+    {
+      "id": "S7",
+      "label": "front door open",
+      "job_id": "c4e051d6-e7ee-4e35-844b-0343089c6200",
+      "model": "nano_banana_2_1",
+      "params": {
+        "aspect_ratio": "16:9",
+        "resolution": "2k",
+        "thinking_level": "high"
+      },
+      "reference_job_ids": [
+        "51691a83-41e0-4b23-9af0-ce249a387265"
+      ],
+      "prompt": "Edit this exact photograph. Keep the camera position, lens, framing, the wall, both lamps, both windows with their grilles, the brick pillar, the timber and tile roof underside, the red tile porch floor, the light and every shadow pixel-identical. Change only the front door: the same wooden door leaf is now swung fully open inward, hinged on its left side, so the leaf is seen at an angle inside the house against the left of the doorway and the door frame stays in place. Through the open doorway a simple, empty, bright new interior is visible: smooth off-white walls, a light ceramic tile floor continuing inward, soft daylight coming from a window on the far wall of the room, nothing else. Photorealistic, natural colours. The scene is empty: nobody present, no animals, no furniture. No text, letters, numbers, logos, watermarks, signs or house numbers.",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_349VrHjTFIpx9q71lpfpAXcLXvR/hf_20261201_185545_c4e051d6-e7ee-4e35-844b-0343089c6200.png",
+      "credits": 2,
+      "status": "used",
+      "fetched_status": "completed",
+      "files": [
+        "hf_20261201_185545_c4e051d6-e7ee-4e35-844b-0343089c6200.png",
+        "assets/hero/media/recorrido-7-puerta-abierta-1920.webp",
+        "assets/hero/media/recorrido-7-puerta-abierta-960.webp"
+      ],
+      "post": null
+    }
+  ],
+  "clips": []
+}

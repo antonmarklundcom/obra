@@ -83,7 +83,7 @@ for (const path of ['/', '/casas/', '/techos/goteras/']) {
   await page.goto(base + path, { waitUntil: 'load' });
   const r = await page.evaluate(() => {
     const img = document.querySelector('.hero-media img, .conversion-media img');
-    const preloaded = performance.getEntriesByType('resource').filter(e => e.initiatorType === 'link' && /\/assets\/images\//.test(e.name)).map(e => e.name);
+    const preloaded = performance.getEntriesByType('resource').filter(e => e.initiatorType === 'link' && /\/assets\/(?:images|hero\/media)\//.test(e.name)).map(e => e.name);
     return { hero: img?.currentSrc || '', preloaded, links: document.querySelectorAll('link[rel="preload"][as="image"]').length };
   });
   runs++;

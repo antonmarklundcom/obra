@@ -170,24 +170,10 @@ function obra_v2_sections(array $page): void
  */
 function obra_page_home(array $config, array $content, array $route): void
 {
-    $wa = obra_whatsapp($config, obra_wa_text('/', 'hero'));
     $count = count($content['services']);
     $subCount = array_sum(array_map('count', $content['children']));
+    echo obra_hero_recorrido($config, '/', ['eyebrow' => 'Constructora · ' . $config['area'], 'h1' => $route['h1']]);
     ?>
-<section class="home-hero home-conversion">
-  <div class="hero-copy" data-reveal>
-    <p class="eyebrow">Constructora · <?= h($config['area']) ?></p>
-    <h1><?= h($route['h1']) ?></h1>
-    <p class="hero-deck">Casas, quintas, piscinas, quinchos y reformas con una sola empresa a cargo: del terreno al presupuesto por escrito, y de la obra a la entrega.</p>
-    <div class="action-row"><a class="btn btn-primary" href="<?= h($wa ?: '/cotizar/') ?>
-"<?= $wa ? obra_wa_attrs('hero') : '' ?>
->Consultar mi proyecto <span aria-hidden="true">↗</span></a><a class="text-link" href="/cotizar/?origen=%2F">Completar el formulario</a></div>
-    <p class="hero-response">Mandanos ubicación y una idea de lo que necesitás. Respondemos en horario comercial.</p><ul class="hero-notes"><li>Presupuesto por rubro, por escrito</li><li>Un solo responsable de obra</li><li>Sin precios por m² a ciegas</li></ul><a class="hero-method" href="#servicios">Ver qué construimos →</a>
-  </div>
-  <figure class="hero-media" data-reveal><img src="<?= h(obra_service_image('home')) ?>
-" srcset="<?= h(obra_reference_srcset('home')) ?>
-" sizes="(min-width:1024px) 45vw, 100vw" alt="Casa con galería, jardín y piscina" width="1200" height="900" fetchpriority="high"><figcaption><span>Casa · galería · exterior</span></figcaption></figure>
-</section>
 
 <section class="trust-band" aria-label="Forma de trabajo"><span>Llave en mano: planos, obra y entrega</span><span>Presupuesto por escrito en guaraníes</span><span>Materiales y terminaciones definidos</span><span>Reportes de avance por etapa</span></section>
 

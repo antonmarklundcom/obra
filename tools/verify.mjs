@@ -180,7 +180,9 @@ try {
   const beacon = (body, headers = ua) => fetch(eb + '/t.php', { method: 'POST', headers, body });
   if ((await beacon(JSON.stringify({ e: 'whatsapp_click', p: 'hero', u: '/quinchos/', s: 'quinchos' }))).status !== 204) evFail.push('t.php valid != 204');
   await beacon(JSON.stringify({ e: 'whatsapp_click', p: 'hero', u: '/x/', s: '' }), { 'User-Agent': 'Googlebot/2.1' });
+  if ((await beacon(JSON.stringify({ e: 'hero_step', p: 'fundacion', u: '/', s: '' }))).status !== 204) evFail.push('t.php hero_step != 204');
   await beacon(JSON.stringify({ e: 'hack', p: 'x', u: '/x/', s: '' }));
+  await beacon(JSON.stringify({ e: 'hero_stepx', p: 'fundacion', u: '/', s: '' }));
   await beacon(JSON.stringify({ e: 'form_lead', p: 'x', u: '/x/', s: '' }));
   await beacon(JSON.stringify({ e: 'tel_click', p: '', u: 'https://evil.example/', s: '' }));
   if ((await fetch(eb + '/t.php')).status !== 405) evFail.push('GET /t.php != 405');
@@ -189,7 +191,9 @@ try {
   const logs = readdirSync(store).filter(f => f.startsWith('events-'));
   const logText = logs.length ? readFileSync(join(store, logs[0]), 'utf8') : '';
   const logLines = logText.split('\n').filter(Boolean);
-  if (logLines.length !== 4) evFail.push(`log lines ${logLines.length} (want 4: click + valid attempt + confirmed lead + CRM delivery)`);
+  if (logLines.length !== 5) evFail.push(`log lines ${logLines.length} (want 5: click + hero_step + valid attempt + confirmed lead + CRM delivery)`);
+  if (!/hero_step\tfundacion\t\/\t/.test(logText)) evFail.push('hero_step line missing');
+  if (/hero_stepx|\thack\t/.test(logText)) evFail.push('unknown event was logged');
   if (!/whatsapp_click\thero\t\/quinchos\/\tquinchos/.test(logText)) evFail.push('click line missing');
   if (!/form_lead\tform\t\/piscinas\/chicas\/\tpiscinas/.test(logText)) evFail.push('form_lead line missing');
   if (/(\d{1,3}\.){3}\d{1,3}|Mozilla|Googlebot/.test(logText)) evFail.push('log contains IP or user agent');

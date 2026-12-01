@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "locale": "es-PY",
+  "stage": { "plane": [16, 9], "pinScreens": 4, "focusPortrait": 0.5, "dissolve": [0.45, 0.8], "minPinnedHeight": 460 },
+  "cta": {
+    "headline": "",
+    "offer": "Casas, quintas, piscinas, quinchos y reformas con una sola empresa a cargo: del terreno al presupuesto por escrito, y de la obra a la entrega.",
+    "proof": "[COMPLETAR]",
+    "button": { "label": "Consultar mi proyecto", "href": "" },
+    "form": { "label": "Completar el formulario", "href": "/cotizar/" },
+    "response": "Mandanos ubicación y una idea de lo que necesitás. Respondemos en horario comercial.",
+    "notes": ["Presupuesto por rubro, por escrito", "Un solo responsable de obra", "Sin precios por m² a ciegas"],
+    "method": { "label": "Ver qué construimos →", "href": "#servicios" },
+    "stickyOnPhone": true,
+    "illustrativeNote": "Secuencia ilustrativa de las etapas de una obra."
+  },
+  "scene": { "type": "stills", "fallback": null },
+  "poster": { "still": "terreno", "width": 1920, "height": 1080, "sizes": "100vw" },
+  "stills": [
+    { "id": "aereo", "src": "/assets/hero/media/recorrido-0-aereo", "widths": [960, 1920], "alt": "Vista aérea del terreno antes de empezar la obra." },
+    { "id": "terreno", "src": "/assets/hero/media/recorrido-1-terreno", "widths": [960, 1920], "alt": "Terreno vacío con pasto alto y un camino de tierra colorada, antes de empezar la obra." },
+    { "id": "limpieza", "src": "/assets/hero/media/recorrido-2-limpieza", "widths": [960, 1920], "alt": "El mismo terreno, desmalezado y nivelado, con el perímetro de la futura casa marcado con hilos y estacas." },
+    { "id": "fundacion", "src": "/assets/hero/media/recorrido-3-fundacion", "widths": [960, 1920], "alt": "La base de hormigón de la casa, con hierros a la vista, ladrillos apilados y arena en el terreno." },
+    { "id": "estructura", "src": "/assets/hero/media/recorrido-4-estructura", "widths": [960, 1920], "alt": "La casa con paredes de ladrillo, pilares y techo de tejas, todavía sin terminaciones." },
+    { "id": "terminaciones", "src": "/assets/hero/media/recorrido-5-terminaciones", "widths": [960, 1920], "alt": "La casa terminada: paredes blancas, puerta y ventanas colocadas, galería con piso y jardín con césped." }
+  ],
+  "clips": [
+    { "id": "aereo", "src": "", "mode": "play", "stills": { "start": "aereo", "end": "terreno" } },
+    { "id": "descenso", "src": "", "mode": "play", "stills": { "start": "terreno", "end": "terreno" } },
+    { "id": "limpieza", "src": "", "mode": "scrub", "stills": { "start": "terreno", "end": "limpieza" }, "progress": [0, 0.25], "dissolveFallback": true },
+    { "id": "fundacion", "src": "", "mode": "scrub", "stills": { "start": "limpieza", "end": "fundacion" }, "progress": [0.25, 0.5], "dissolveFallback": true },
+    { "id": "estructura", "src": "", "mode": "scrub", "stills": { "start": "fundacion", "end": "estructura" }, "progress": [0.5, 0.75], "dissolveFallback": true },
+    { "id": "terminaciones", "src": "", "mode": "scrub", "stills": { "start": "estructura", "end": "terminaciones" }, "progress": [0.75, 1], "dissolveFallback": true },
+    { "id": "puerta", "src": "", "mode": "play", "on": "click", "stills": { "start": "terminaciones", "end": "terminaciones" } }
+  ],
+  "steps": [
+    { "id": "terreno", "at": 0, "title": "Terreno" },
+    { "id": "limpieza", "at": 0.156, "title": "Limpieza y nivelación" },
+    { "id": "fundacion", "at": 0.406, "title": "Fundación" },
+    { "id": "estructura", "at": 0.656, "title": "Estructura" },
+    { "id": "terminaciones", "at": 0.906, "title": "Terminaciones" }
+  ],
+  "cards": [
+    { "id": "final", "at": "end", "show": 0.97, "title": "Después de la última etapa, tu casa.", "text": "Contanos dónde está tu terreno y qué querés construir, y vemos cómo seguir.", "button": { "label": "Quiero construir", "placement": "fin" } }
+  ],
+  "analytics": { "prefix": "hero", "event": "hero_step", "end": "fin", "max": 6 }
+}
