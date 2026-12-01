@@ -26,7 +26,7 @@ Updated 2026-12-01. Work: animated hero. PR https://github.com/antonmarklundcom/
   --path=/recorrido/ records the scroll version).
 
 ## Running now
-- A separate Fable session is reviewing obra.com.py in general (started 2026-12-01).
+- Nothing. A general review of obra.com.py by a separate Fable session is proposed (2026-12-01) and starts when Anton starts it.
 
 ## Needs Anton
 1. Upload `C:\Projects\obra-com-py-hostinger-ready-2026-12-01.zip` (43.7 MB, built from main
