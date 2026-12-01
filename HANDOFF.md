@@ -35,14 +35,23 @@ Its techniques are taken from section 1 of the method file, which was written fr
 - Stills are served from `assets/hero/media/` on the site itself, so the poster needs no
   second host at first paint.
 
-## Video pass (not started; waits for Anton's yes)
-- Model: Kling 4.0 (bake-off winner in the method file), start and end frame, 5 s, 1080p,
-  no audio, 18.75 credits per clip. Cap 250 credits including retries.
-- Clips: aereo (S0 to S1, play), descenso (S0 to S1 is one move; see STATUS for the split),
-  limpieza, fundacion, estructura, terminaciones (scrub), puerta (S5 to S6 to S7, on click).
-- Encode 1080p and 720p H.264 faststart; scrub clips all-intra (`-g 1`).
+## Video pass (built 2026-12-01, not merged)
+- Model: Kling 4.0 (bake-off winner in the method file), 5 s, 1080p, no audio, 18.75 credits
+  per clip. 9 jobs, 168.75 credits of the 250 cap.
+- Clips: aereo (starts on S0, no end frame), descenso (starts on aereo's last frame, ends on
+  S1), limpieza, fundacion, estructura, terminaciones (still to still, scrubbed), puerta
+  (S5, S6 as middle frame, S7; on click). S6 and S7 are cropped tighter so the porch roof is
+  out of frame: the model draws that roof as a front gable, which does not match S5.
+- Sources: `C:\dev\.cache\obra-hero\vid`. Encode: `C:\dev\.cache\obra-hero\encode-clip.sh`
+  (same grade as the stills, 1080p and 720p, scrub clips all-intra). Output goes to
+  `assets/hero/media/video/`, which is gitignored until the media host is decided.
+- Player: `video` scene in `assets/hero/hero.js`; the `stills` scene stays underneath as
+  the base layer and the fallback. `mediaBase` in `app/hero/recorrido.json` is the only
+  place the clip location lives; an absolute https `mediaBase` is added to the CSP
+  `img-src` and `media-src` automatically.
 - Hosting is open: obra.com.py is on Hostinger nameservers and no R2 credentials are set.
-- CSP already has `media-src 'self'`; add the media host there when it is known.
+  Do not merge before the clips have a home, or the live page will request missing files.
+- `tools/hero-record.mjs` records the page (phone and desktop) to `audit-shots/hero/`.
 
 ## Gate changes made on purpose
 - `tools/check-reference-images.mjs`: for the home page it now asserts the new hero poster.

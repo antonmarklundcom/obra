@@ -39,6 +39,13 @@ function obra_hero_still_srcset(array $still): string
     return implode(', ', $parts);
 }
 
+// Origen (https://host[:puerto]) de los videos si mediaBase es absoluto: obra_security_headers lo suma a img-src y media-src. Vacio si es relativo.
+function obra_hero_media_origin(): string
+{
+    $base = (string) (obra_hero_config()['mediaBase'] ?? '');
+    return preg_match('#^https://[a-z0-9.-]+(?::\d+)?(?=/|$)#i', $base, $m) === 1 ? $m[0] : '';
+}
+
 // URL, srcset y sizes de la imagen del primer cuadro (la misma que precarga index.php).
 /** @return array{href: string, srcset: string, sizes: string}|null */
 function obra_hero_poster(): ?array
@@ -78,6 +85,10 @@ function obra_hero_recorrido(array $config, string $path, array $opts): string
     $waEnd = obra_whatsapp($config, obra_wa_text($path, (string) ($card['button']['placement'] ?? 'fin')));
     $formHref = (string) ($cta['form']['href'] ?? '/cotizar/') . '?origen=' . rawurlencode($path);
     $poster = obra_hero_poster();
+    $doorLabel = '';
+    foreach ((array) ($cfg['clips'] ?? []) as $clip) {
+        if (is_array($clip) && ($clip['on'] ?? '') === 'click') { $doorLabel = (string) ($clip['button']['label'] ?? ''); break; }
+    }
     $count = count($steps);
     $pad = static fn(int $n): string => sprintf('%02d', $n);
 
@@ -104,7 +115,7 @@ function obra_hero_recorrido(array $config, string $path, array $opts): string
 <div class="rc-hud-top"><div class="rc-label" aria-hidden="true"><?php foreach ($steps as $i => $s): ?><p class="rc-label-item" data-rc-label="<?= $i ?>"><span class="rc-num"><?= $pad($i + 1) ?><i>/<?= $pad($count) ?></i></span><span class="rc-name"><?= h((string) ($s['title'] ?? '')) ?></span></p><?php endforeach; ?></div>
 <ol class="rc-progress" aria-label="Etapas de la obra"><?php foreach ($steps as $i => $s): ?><li data-rc-seg="<?= $i ?>"><span class="rc-sr"><?= h((string) ($s['title'] ?? '')) ?></span><i></i></li><?php endforeach; ?></ol></div>
 <p class="rc-note"><?= h($note) ?></p>
-<div class="rc-end" data-rc-end><p class="rc-end-title"><?= h((string) ($card['title'] ?? '')) ?></p><p class="rc-end-text"><?= h((string) ($card['text'] ?? '')) ?></p><a class="btn btn-primary" href="<?= h($waEnd ?: '/cotizar/') ?>"<?= $waEnd ? obra_wa_attrs((string) ($card['button']['placement'] ?? 'fin')) : '' ?>><?= h((string) ($card['button']['label'] ?? '')) ?> <span aria-hidden="true">↗</span></a></div>
+<div class="rc-end" data-rc-end><p class="rc-end-title"><?= h((string) ($card['title'] ?? '')) ?></p><p class="rc-end-text"><?= h((string) ($card['text'] ?? '')) ?></p><div class="rc-end-actions"><a class="btn btn-primary" href="<?= h($waEnd ?: '/cotizar/') ?>"<?= $waEnd ? obra_wa_attrs((string) ($card['button']['placement'] ?? 'fin')) : '' ?>><?= h((string) ($card['button']['label'] ?? '')) ?> <span aria-hidden="true">↗</span></a><?php if ($doorLabel !== ''): ?><button type="button" class="btn rc-door" data-rc-door hidden><?= h($doorLabel) ?></button><?php endif; ?></div></div>
 </div>
 </div></div>
 <div class="rc-fallback" data-rc-fallback>

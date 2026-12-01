@@ -14,3 +14,7 @@ storage/*
 !storage/.gitkeep
 !storage/.htaccess
 tools/phpstan.phar
+
+# Hero video clips and previews: not in git until the media host is decided (see STATUS.md)
+/assets/hero/media/video/
+/docs/hero/*.mp4

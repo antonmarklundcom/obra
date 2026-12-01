@@ -2,6 +2,7 @@
 // Auditoria en navegador real del hero "recorrido" (/ y /recorrido/). No forma parte de verify.
 // Levanta su propio php -S en un puerto libre (PHP en la variable de entorno PHP, por defecto C:/php/php.exe) y lo apaga al terminar.
 // Capturas en audit-shots/hero/ (ignorado por git): progreso 0 (primer pintado, antes de cargar las otras imagenes), ~0.3, ~0.6 y final.
+// Escena de video: se prueba en Chrome (channel 'chrome', el unico de Playwright con H.264). Sin H.264 esas pruebas salen SKIPPED (no PASS) y se avisa.
 // Sale con codigo 1 ante cualquier hallazgo. Uso: node tools/hero-audit.mjs [--base=http://host:puerto]  (sin --base arranca su servidor)
 import { mkdirSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -34,8 +35,13 @@ process.on('exit', stopServer);
 
 // Un navegador por trabajador: en un mismo navegador las paginas en paralelo se reparten los fotogramas (rAF) y todo se vuelve lento.
 const WORKERS = 4;
-const browsers = await Promise.all(Array.from({ length: WORKERS }, () => chromium.launch()));
+const launch = async () => { try { return { b: await chromium.launch({ channel: 'chrome' }), chrome: true }; } catch { return { b: await chromium.launch(), chrome: false }; } };
+const launched = await Promise.all(Array.from({ length: WORKERS }, launch));
+const browsers = launched.map(l => l.b);
 let browser = browsers[0];
+const h264 = await (async () => { const pg = await browser.newPage(); const r = await pg.evaluate(() => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"')); await pg.close(); return r; })();
+const VIDEO = launched[0].chrome && h264;
+console.log(VIDEO ? 'video checks: RUNNING in Chrome (channel chrome, H.264 supported)' : `video checks: SKIPPED (${launched[0].chrome ? 'Chrome' : 'bundled Chromium'} without H.264); the stills checks still run`);
 
 // ---------- dentro de la pagina ----------
 const probe = () => {
@@ -110,14 +116,15 @@ function checkLayers(f, r, tag) {
   if (!shown.some(i => i.op >= 0.999)) f(`${tag}: no opaque layer under the dissolve (dip to the background)`);
 }
 
-async function open(vw, vh, extra = {}, br = browser) {
+async function open(vw, vh, extra = {}, br = browser, blockedMp4 = false) {
   const ctx = await br.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1, isMobile: vw <= 768, hasTouch: vw <= 768, ...extra });
   const page = await ctx.newPage();
   const errs = [];
-  page.on('console', m => { if (m.type() === 'error' || m.text().includes('Content Security Policy')) errs.push('console: ' + m.text()); });
+  const mp4 = u => blockedMp4 && /[.]mp4/.test(u); // esas pruebas bloquean los mp4 a proposito: el error de red del navegador es lo esperado
+  page.on('console', m => { if ((m.type() === 'error' || m.text().includes('Content Security Policy')) && !mp4(m.location().url)) errs.push('console: ' + m.text()); });
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
-  page.on('requestfailed', r => { if (r.url().startsWith(base) && !/ERR_ABORTED/.test(r.failure()?.errorText || '')) errs.push('requestfailed: ' + r.url()); });
-  page.on('response', r => { if (r.url().startsWith(base) && r.status() >= 400) errs.push(`http ${r.status()}: ${r.url()}`); });
+  page.on('requestfailed', r => { if (r.url().startsWith(base) && !/ERR_ABORTED/.test(r.failure()?.errorText || '') && !mp4(r.url())) errs.push('requestfailed: ' + r.url()); });
+  page.on('response', r => { if (r.url().startsWith(base) && r.status() >= 400 && !mp4(r.url())) errs.push(`http ${r.status()}: ${r.url()}`); });
   return { ctx, page, errs };
 }
 
@@ -248,12 +255,278 @@ async function runSimple(pg, vw, vh, mode, br) {
   summary.push(`${n === 0 ? 'PASS' : 'FAIL'}  ${where}  (${n} findings)`);
 }
 
+// =====================================================================
+// Escena de video (solo con H.264). El muestreador corre en la pagina en cada fotograma: capas de video visibles,
+// elementos <video> vivos y que siempre haya una capa opaca (imagen) debajo.
+// =====================================================================
+const sampler = () => {
+  const vs = window.__vs = { frames: 0, uncovered: 0, maxVisible: 0, maxAlive: 0, ended: [], firstVideoAt: null, loadAt: null, introFrames: 0, minCopyIntro: 1, introLabel: 0, badVisible: 0 };
+  addEventListener('load', () => { vs.loadAt = performance.now(); });
+  new MutationObserver(() => { if (vs.firstVideoAt === null && document.querySelector('video')) vs.firstVideoAt = performance.now(); }).observe(document, { childList: true, subtree: true });
+  document.addEventListener('ended', e => { if (e.target.tagName === 'VIDEO') vs.ended.push(e.target.src.split('/').pop().replace(/-\d+\.mp4.*/, '')); }, true);
+  const shownOf = n => { const s = getComputedStyle(n); return s.visibility !== 'hidden' && +s.opacity > 0.01; };
+  const tick = () => {
+    const root = document.querySelector('[data-rc-hero]');
+    if (root && root.classList.contains('is-pinned')) {
+      const all = [...document.querySelectorAll('video')], layers = [...document.querySelectorAll('.rc-plane img')];
+      vs.maxAlive = Math.max(vs.maxAlive, all.length);
+      const shown = all.filter(shownOf);
+      vs.maxVisible = Math.max(vs.maxVisible, shown.length);
+      vs.frames++;
+      if (!layers.concat(all).some(n => { const s = getComputedStyle(n); return s.visibility !== 'hidden' && +s.opacity >= 0.999; })) vs.uncovered++;
+      if (shown.some(v => !v.seeking && v.readyState < 2)) vs.badVisible++;
+      if (root.classList.contains('is-intro')) {
+        vs.introFrames++;
+        vs.minCopyIntro = Math.min(vs.minCopyIntro, +getComputedStyle(document.querySelector('[data-rc-copy]')).opacity);
+        const l = document.querySelector('[data-rc-label="0"]'), h = document.querySelector('[data-rc-hud]');
+        if (l && +getComputedStyle(l).opacity > 0.9 && +getComputedStyle(h).opacity > 0.9 && /Terreno/.test(l.textContent)) vs.introLabel++;
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+const vidProbe = () => [...document.querySelectorAll('video')].map(v => ({ id: v.src.split('/').pop().replace(/-\d+\.mp4.*/, ''), file: v.src.split('/').pop(), on: v.classList.contains('is-on'), t: v.currentTime, seeking: v.seeking, rs: v.readyState, ended: v.ended, dur: v.duration }));
+const readP = page => page.evaluate(() => {
+  const t = document.querySelector('[data-rc-track]'), s = document.querySelector('[data-rc-stage]');
+  const head = parseFloat(getComputedStyle(s).top) || 0, dist = t.getBoundingClientRect().height - s.offsetHeight;
+  return Math.min(1, Math.max(0, (head - t.getBoundingClientRect().top) / dist));
+});
+const configOf = page => page.evaluate(() => JSON.parse(document.querySelector('[data-rc-config]').textContent));
+// Ventanas de los clips "scrub" y lo esperado a un progreso p (misma formula que hero.js: meseta fuera de la ventana de fundido)
+const winsOf = cfg => cfg.clips.filter(c => c.mode === 'scrub').map(c => { const [a0, a1] = c.progress, w = a1 - a0, [d0, d1] = cfg.stage.dissolve; return { id: c.id, a: a0 + d0 * w, b: a0 + d1 * w, frames: c.frames, fps: c.fps }; });
+const tIn = (w, p) => Math.min(1, Math.max(0, (p - w.a) / (w.b - w.a)));
+const expectedAt = (wins, p) => Object.fromEntries(wins.map(w => { const t = tIn(w, p); return [w.id, { on: t > 0 && t < 1, time: (Math.round(t * (w.frames - 1)) + 0.5) / w.fps, fps: w.fps }]; }));
+// Espera (sondeando) a que los videos scrub vivos esten en el fotograma que toca y que se vea solo el clip activo. skip: clips que se espera fallidos.
+async function waitScrub(page, wins, label, f, skip = [], timeout = 9000) {
+  const t0 = Date.now(); let bad = [];
+  await sleep(350); // el suavizado del progreso
+  for (;;) {
+    const exp = expectedAt(wins, await readP(page)), vids = await page.evaluate(vidProbe);
+    bad = []; let off = false; // off: aun no esta exactamente en el fotograma esperado (el suavizado sigue); solo falla si pasa de 1,5 fotogramas al agotar el tiempo
+    for (const [id, e] of Object.entries(exp)) {
+      if (skip.includes(id)) { if (vids.some(v => v.id === id)) bad.push(`${id} should not exist`); continue; }
+      const v = vids.find(x => x.id === id);
+      if (e.on && !v) bad.push(`${id} active but missing`);
+      if (!v) continue;
+      if (v.on !== e.on) bad.push(`${id} on=${v.on} want ${e.on}`);
+      if (v.seeking) bad.push(`${id} still seeking`);
+      if (Math.abs(v.t - e.time) > 0.6 / e.fps) off = true;
+      if (Math.abs(v.t - e.time) > 1.5 / e.fps) bad.push(`${id} t=${v.t.toFixed(3)} want ${e.time.toFixed(3)} (${Math.round((v.t - e.time) * e.fps * 10) / 10} frames)`);
+    }
+    if (!bad.length && !off) return vids;
+    if (Date.now() - t0 > timeout) { if (bad.length) f(`${label}: ${bad.join('; ')}`); return vids; }
+    await sleep(120);
+  }
+}
+const videoGlobals = (f, tag, vs, { intro = true } = {}) => {
+  if (vs.maxAlive > 3) f(`${tag}: ${vs.maxAlive} <video> elements alive at once (max 3)`);
+  if (vs.maxVisible > 2) f(`${tag}: ${vs.maxVisible} video layers visible at once (max 2)`);
+  if (vs.uncovered) f(`${tag}: ${vs.uncovered} frames without an opaque layer under the stage (of ${vs.frames})`);
+  if (vs.badVisible) f(`${tag}: ${vs.badVisible} frames with a visible video that had no decoded frame`);
+};
+const mp4Requests = page => { const list = []; page.on('request', r => { if (/\.mp4/.test(r.url())) list.push(r.url().split('/').pop()); }); return list; };
+
+// (a) primer pintado sin video, (b) intro, (c) barrido scrub ida y vuelta, (g) clip del clic, y calidad elegida
+async function runVideoMain(vw, vh, br) {
+  const where = `/ ${vw}x${vh} video`, tag = `video-${vw}x${vh}`;
+  let n = 0; const f = m => { n++; fail.push(`${where}: ${m}`); };
+  const { ctx, page, errs } = await open(vw, vh, {}, br);
+  await page.addInitScript(sampler);
+  const reqs = mp4Requests(page), beacons = [];
+  page.on('request', r => { if (r.url().endsWith('/t.php')) beacons.push(r.postData() || ''); });
+  await page.goto(base + '/', { waitUntil: 'load' });
+  // (a) ningun <video> ni request .mp4 antes de window load
+  const first = await page.evaluate(() => ({ vids: document.querySelectorAll('video').length, vs: window.__vs, early: performance.getEntriesByType('resource').filter(e => /\.mp4/.test(e.name) && e.startTime < performance.getEntriesByType('navigation')[0].loadEventStart).length }));
+  const raw = (await (await page.request.get(base + '/')).text()).replace(/<script type="application\/json" data-rc-config>[\s\S]*?<\/script>/, ''); // todo menos el JSON de configuracion
+  first.html = raw.match(/\.mp4|<video|<source/g);
+  if (first.vids && first.vs.firstVideoAt !== null && first.vs.firstVideoAt < first.vs.loadAt) f('a <video> existed before window load');
+  if (first.early) f(`${first.early} .mp4 requests before window load`);
+  if (first.html) f('the HTML itself mentions video: ' + [...new Set(first.html)].join(' '));
+  // (b) la intro: los dos clips llegan a 'ended' en orden; capturas a mitad de cada uno
+  const midOf = id => page.waitForFunction(i => { const v = [...document.querySelectorAll('video')].find(x => x.src.includes(i)); return v && v.currentTime > 1.6 && !v.ended; }, id, { timeout: 40000, polling: 50 });
+  try {
+    await midOf('/aereo-'); await page.screenshot({ path: join(shots, `${tag}-intro-aereo.png`) });
+    await midOf('/descenso-'); await page.screenshot({ path: join(shots, `${tag}-intro-descenso.png`) });
+    await page.waitForFunction(() => window.__vs.ended.length >= 2, null, { timeout: 20000 });
+  } catch { f('the intro did not play (aereo / descenso never reached mid-play and ended)'); }
+  await sleep(700);
+  const afterIntro = await page.evaluate(() => ({ vs: window.__vs, on: [...document.querySelectorAll('video.is-on')].length, alive: document.querySelectorAll('video').length, op1: [...document.querySelectorAll('.rc-plane img')].filter(i => !(+(i.style.zIndex || 0))).map(i => +getComputedStyle(i).opacity) }));
+  if (afterIntro.vs.ended.slice(0, 2).join() !== 'aereo,descenso') f(`intro ended order ${afterIntro.vs.ended.join()} (want aereo,descenso)`);
+  if (afterIntro.on) f(`${afterIntro.on} video layers still visible after the intro (want the still)`);
+  if (afterIntro.vs.minCopyIntro < 0.99) f(`copy block dimmed during the intro (min opacity ${afterIntro.vs.minCopyIntro})`);
+  if (!afterIntro.vs.introLabel) f('the stage label "Terreno" was never visible during the intro');
+  if (!(afterIntro.op1[0] >= 0.999)) f('still 1 layer not opaque after the intro');
+  videoGlobals(f, 'intro', afterIntro.vs);
+  await page.screenshot({ path: join(shots, `${tag}-after-intro.png`) });
+  // calidad: en este tamano se pide 720 y nunca 1080
+  if (!reqs.length || reqs.some(r => !/-720.mp4$/.test(r))) f(`expected only -720 clips at this size, requested: ${[...new Set(reqs)].join(' ')}`);
+  // (c) barrido: 40 pasos hacia delante y hacia atras
+  const cfg = await configOf(page), wins = winsOf(cfg), N = 40, fwd = {};
+  for (let i = 0; i <= N; i++) {
+    await scrollTo(page, i / N);
+    const v = await waitScrub(page, wins, `sweep fwd ${i}/${N}`, f);
+    fwd[i] = Object.fromEntries(v.filter(x => x.on).map(x => [x.id, x.t]));
+    if (i === 14 || i === 22) await page.screenshot({ path: join(shots, `${tag}-scrub-${i}.png`) });
+  }
+  for (let i = N; i >= 0; i--) {
+    await scrollTo(page, i / N);
+    const v = await waitScrub(page, wins, `sweep back ${i}/${N}`, f);
+    for (const x of v.filter(y => y.on)) if (fwd[i][x.id] === undefined || Math.abs(fwd[i][x.id] - x.t) > 1.5 / 24) f(`step ${i}/${N}: ${x.id} at ${x.t.toFixed(3)} going back but ${fwd[i][x.id]} going forward`);
+  }
+  // (g) clip del clic: boton en la tarjeta final, juega y queda en su ultimo cuadro con la tarjeta visible
+  await scrollTo(page, 1); await settle(page);
+  try { await page.waitForSelector('[data-rc-door]:not([hidden])', { timeout: 25000 }); } catch { f('the door button never appeared on the end card'); }
+  const door = await page.evaluate(() => { const b = document.querySelector('[data-rc-door]'), r = b.getBoundingClientRect(); return { w: r.width, h: r.height, label: b.textContent.trim(), hidden: b.hidden }; });
+  if (!door.hidden && (door.w < 44 || door.h < 44)) f(`door button ${Math.round(door.w)}x${Math.round(door.h)} (min 44x44)`);
+  if (!door.hidden) {
+    await page.focus('[data-rc-door]'); await page.keyboard.press('Enter'); // por teclado
+    try { await page.waitForFunction(() => { const v = [...document.querySelectorAll('video')].find(x => x.src.includes('/puerta-')); return v && v.ended; }, null, { timeout: 30000, polling: 50 }); } catch { f('the door clip did not play to its end'); }
+    await sleep(500);
+    const r = await page.evaluate(probe);
+    const end = await page.evaluate(() => { const v = [...document.querySelectorAll('video')].find(x => x.src.includes('/puerta-')); const b = document.querySelector('.rc-end .btn-primary').getBoundingClientRect(); return { on: !!v && v.classList.contains('is-on'), atEnd: !!v && v.duration - v.currentTime < 0.2, btn: b.height > 40, doorHidden: document.querySelector('[data-rc-door]').hidden }; });
+    if (!end.on || !end.atEnd) f(`the door clip does not hold its last frame (on ${end.on}, at end ${end.atEnd})`);
+    if (!r.items.end || !end.btn) f('end card or "Quiero construir" not visible after the door clip');
+    if (!end.doorHidden) f('door button still visible after playing');
+    await page.screenshot({ path: join(shots, `${tag}-door-end.png`) });
+    if (!beacons.some(b => /"hero_step"/.test(b) && /"puerta"/.test(b))) f('no hero_step beacon with p=puerta');
+    await page.evaluate(() => window.scrollBy({ top: -50, behavior: 'instant' })); await sleep(900);
+    const reset = await page.evaluate(() => ({ on: [...document.querySelectorAll('video.is-on')].some(v => v.src.includes('/puerta-')), btn: !document.querySelector('[data-rc-door]').hidden }));
+    if (reset.on) f('door clip still visible after scrolling away');
+    if (!reset.btn) f('door button did not come back after scrolling away');
+  }
+  videoGlobals(f, 'whole run', await page.evaluate(() => window.__vs));
+  errs.forEach(e => f(e));
+  await ctx.close();
+  summary.push(`${n === 0 ? 'PASS' : 'FAIL'}  ${where}  intro, scrub sweep, door clip  (${n} findings)`);
+}
+
+// Un tamano grande pide 1080
+async function runVideoQuality(br) {
+  const where = '/ 1920x1080 video quality'; let n = 0; const f = m => { n++; fail.push(`${where}: ${m}`); };
+  const { ctx, page, errs } = await open(1920, 1080, {}, br);
+  const reqs = mp4Requests(page);
+  await page.goto(base + '/', { waitUntil: 'load' });
+  await page.waitForRequest(r => /\.mp4/.test(r.url()), { timeout: 20000 }).catch(() => f('no clip requested'));
+  await sleep(1500);
+  if (!reqs.length || reqs.some(r => !/-1080.mp4$/.test(r))) f(`expected -1080 clips, requested: ${[...new Set(reqs)].join(' ')}`);
+  errs.forEach(e => f(e));
+  await ctx.close();
+  summary.push(`${n === 0 ? 'PASS' : 'FAIL'}  ${where}  (${n} findings)`);
+}
+
+// (d) un clip scrub bloqueado: esa etapa usa el fundido de imagenes, las demas siguen en video
+async function runVideoOneFails(vw, vh, br) {
+  const where = `/ ${vw}x${vh} video: fundacion blocked`; let n = 0; const f = m => { n++; fail.push(`${where}: ${m}`); };
+  const { ctx, page, errs } = await open(vw, vh, {}, br, true);
+  await page.addInitScript(sampler);
+  await page.route(/fundacion-\d+\.mp4/, route => route.abort());
+  await page.goto(base + '/', { waitUntil: 'load' });
+  try { await page.waitForFunction(() => window.__vs.ended.length >= 2, null, { timeout: 40000 }); } catch { f('the intro did not play with one scrub clip blocked'); }
+  await sleep(4000); // los reintentos del clip bloqueado
+  const cfg = await configOf(page), wins = winsOf(cfg), mid = id => { const w = wins.find(x => x.id === id); return w.a + 0.5 * (w.b - w.a); };
+  for (const id of ['limpieza', 'fundacion', 'estructura', 'terminaciones']) {
+    await scrollTo(page, mid(id));
+    const v = await waitScrub(page, wins, `mid ${id}`, f, ['fundacion']);
+    if (id === 'fundacion') {
+      if (v.some(x => x.on)) f('a video is visible on the stage whose clip is blocked');
+      await sleep(300);
+      const l = await page.evaluate(layerProbe), mixed = l.imgs.filter(i => !i.hidden && i.op > 0.2 && i.op < 0.8);
+      if (!mixed.length) f(`the blocked stage does not show the stills dissolve: ${JSON.stringify(l.imgs)}`);
+      await page.screenshot({ path: join(shots, `video-${vw}x${vh}-fundacion-blocked.png`) });
+    } else if (!v.some(x => x.on && x.id === id)) f(`${id} is not playing as video`);
+  }
+  videoGlobals(f, 'whole run', await page.evaluate(() => window.__vs));
+  errs.forEach(e => f(e));
+  await ctx.close();
+  summary.push(`${n === 0 ? 'PASS' : 'FAIL'}  ${where}  (${n} findings)`);
+}
+
+// (e) todos los mp4 bloqueados: el hero se comporta como con imagenes solas
+async function runVideoAllBlocked(vw, vh, br) {
+  const where = `/ ${vw}x${vh} video: all mp4 blocked`; let n = 0; const f = m => { n++; fail.push(`${where}: ${m}`); };
+  const { ctx, page, errs } = await open(vw, vh, {}, br, true);
+  await page.addInitScript(sampler);
+  await page.route(/\.mp4/, route => route.abort());
+  await page.goto(base + '/', { waitUntil: 'load' });
+  await page.waitForFunction(() => document.querySelectorAll('.rc-layer').length === 4 && [...document.querySelectorAll('.rc-layer')].every(i => i.complete && i.naturalWidth > 0), null, { timeout: 15000 }).catch(() => f('the four other stills did not load'));
+  await sleep(11000); // seis clips, dos intentos cada uno, 1,5 s de espera entre intentos
+  const st = await page.evaluate(() => ({ vids: document.querySelectorAll('video').length, vs: window.__vs }));
+  if (st.vids) f(`${st.vids} <video> elements left after every clip failed`);
+  if (st.vs.ended.length || st.vs.maxVisible) f('a video was shown although every mp4 is blocked');
+  const cfg = await configOf(page), wins = winsOf(cfg), smooth = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+  for (const pr of [0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1]) {
+    await scrollTo(page, pr); await settle(page);
+    const l = await page.evaluate(layerProbe), actual = await readP(page);
+    const want = [1, ...wins.map(w => smooth(tIn(w, actual)))];
+    // una capa tapada por otra ya opaca se oculta a proposito (visibility:hidden); el resto tiene que seguir el fundido de la pasada 1
+    l.imgs.forEach((im, i) => { const covered = want.slice(i + 1).some(w => w >= 0.999); if (im.hidden ? (want[i] > 0.001 && !covered) : Math.abs(im.op - want[i]) > 0.05) f(`p=${pr}: layer ${i} ${im.hidden ? 'hidden' : 'opacity ' + im.op.toFixed(2)}, want ${want[i].toFixed(2)} (pass-1 dissolve)`); });
+    checkLayers(m => f(m), l, `p${pr}`);
+    if (pr === 0.3) await page.screenshot({ path: join(shots, `video-${vw}x${vh}-all-blocked.png`) });
+  }
+  videoGlobals(f, 'whole run', await page.evaluate(() => window.__vs));
+  errs.forEach(e => f(e));
+  await ctx.close();
+  summary.push(`${n === 0 ? 'PASS' : 'FAIL'}  ${where}  (${n} findings)`);
+}
+
+// (f) movimiento reducido, ahorro de datos y redes 2g: nunca se pide un mp4
+async function runVideoNeverRequested(vw, vh, kind, br) {
+  const where = `/ ${vw}x${vh} video: ${kind}`; let n = 0; const f = m => { n++; fail.push(`${where}: ${m}`); };
+  const { ctx, page, errs } = await open(vw, vh, kind === 'reduced' ? { reducedMotion: 'reduce' } : {}, br);
+  if (kind !== 'reduced') await page.addInitScript(k => Object.defineProperty(navigator, 'connection', { value: k === 'saveData' ? { saveData: true, effectiveType: '4g' } : { saveData: false, effectiveType: k }, configurable: true }), kind);
+  const reqs = mp4Requests(page);
+  await page.goto(base + '/', { waitUntil: 'load' });
+  await sleep(4000);
+  if (reqs.length) f(`requested ${reqs.join(' ')}`);
+  if (await page.evaluate(() => document.querySelectorAll('video').length)) f('a <video> element exists');
+  if (kind !== 'reduced') { // las imagenes siguen funcionando
+    await page.waitForFunction(() => document.querySelectorAll('.rc-layer').length === 4, null, { timeout: 15000 }).catch(() => f('the stills did not load'));
+    await scrollTo(page, 0.3); await settle(page); checkLayers(m => f(m), await page.evaluate(layerProbe), 'p0.3');
+  }
+  errs.forEach(e => f(e));
+  await ctx.close();
+  summary.push(`${n === 0 ? 'PASS' : 'FAIL'}  ${where}  (${n} findings)`);
+}
+
+// La tarjeta final con el boton de la puerta (a todos los tamanos donde el hero queda fijo): sin solapes ni tapas, boton de 44x44 o mas
+async function runVideoEndCard(vw, vh, br) {
+  const where = `/ ${vw}x${vh} video: end card with door button`; let n = 0; const f = m => { n++; fail.push(`${where}: ${m}`); };
+  const { ctx, page, errs } = await open(vw, vh, {}, br);
+  await page.goto(base + '/', { waitUntil: 'load' });
+  if (await page.evaluate(() => document.querySelector('[data-rc-hero]').classList.contains('is-pinned'))) {
+    await scrollTo(page, 1); await settle(page);
+    try { await page.waitForSelector('[data-rc-door]:not([hidden])', { timeout: 25000 }); } catch { f('the door button never appeared'); }
+    await settle(page);
+    const r = await page.evaluate(probe), b = await page.evaluate(() => { const r = document.querySelector('[data-rc-door]').getBoundingClientRect(); return { w: r.width, h: r.height }; });
+    checkBoxes(m => f(m), r);
+    if (b.w < 44 || b.h < 44) f(`door button ${Math.round(b.w)}x${Math.round(b.h)} (min 44x44)`);
+    await page.screenshot({ path: join(shots, `video-${vw}x${vh}-end-card.png`) });
+  }
+  errs.forEach(e => f(e));
+  await ctx.close();
+  summary.push(`${n === 0 ? 'PASS' : 'FAIL'}  ${where}  (${n} findings)`);
+}
+
+function videoJobs(jobs, only) {
+  if (only && only !== 'video') return;
+  for (const [vw, vh] of [[390, 844], [1366, 768]]) {
+    jobs.push([`video main ${vw}x${vh}`, br => runVideoMain(vw, vh, br)]);
+    jobs.push([`video one blocked ${vw}x${vh}`, br => runVideoOneFails(vw, vh, br)]);
+    jobs.push([`video all blocked ${vw}x${vh}`, br => runVideoAllBlocked(vw, vh, br)]);
+  }
+  for (const [vw, vh] of VIEWPORTS) jobs.push([`video end card ${vw}x${vh}`, br => runVideoEndCard(vw, vh, br)]);
+  jobs.push(['video quality 1920x1080', br => runVideoQuality(br)]);
+  for (const [vw, vh, kind] of [[1366, 768, 'reduced'], [1366, 768, 'saveData'], [390, 844, 'saveData'], [1366, 768, '2g'], [1366, 768, 'slow-2g']]) jobs.push([`video never ${vw}x${vh} ${kind}`, br => runVideoNeverRequested(vw, vh, kind, br)]);
+}
+
 try {
   const only = (process.argv.find(a => a.startsWith('--only=')) || '').slice(7); // p. ej. --only=/recorrido/:768x1024
   const jobs = [];
   for (const pg of PAGES) for (const [vw, vh] of VIEWPORTS) if ((!only || only === `${pg.path}:${vw}x${vh}`) && only !== 'simple') jobs.push([`${pg.path} ${vw}x${vh}`, br => runPinnedPage(pg, vw, vh, br)]);
   if (!only || only === 'simple') for (const [vw, vh] of [[390, 844], [1366, 768]]) for (const mode of ['reduced', 'nojs']) for (const pg of PAGES) jobs.push([`${pg.path} ${vw}x${vh} ${mode}`, br => runSimple(pg, vw, vh, mode, br)]);
-  const guard = (name, fn, br) => Promise.race([fn(br), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout (90 s)')), 90000))]).catch(e => { fail.push(`${name}: ${e.message}`); summary.push(`FAIL  ${name}  (${e.message})`); });
+  const guard = (name, fn, br) => Promise.race([fn(br), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout (150 s)')), 150000))]).catch(e => { fail.push(`${name}: ${e.message}`); summary.push(`FAIL  ${name}  (${e.message})`); });
+  if (VIDEO) videoJobs(jobs, only); else if (!only || only === 'video') summary.push('SKIPPED  video checks (no H.264 in this browser): intro, scrub sweep, failure fallbacks, door clip');
   const queue = [...jobs];
   await Promise.all(browsers.map(async br => { while (queue.length) { const [name, fn] = queue.shift(); await guard(name, fn, br); } }));
   summary.sort();

@@ -9,7 +9,7 @@ require_once __DIR__ . '/app/layout.php';
 require_once __DIR__ . '/app/pages.php';
 require_once __DIR__ . '/app/hero.php';
 
-obra_security_headers();
+obra_security_headers(obra_hero_media_origin());
 $routes = obra_routes($content, $config);
 $path = obra_path();
 $query = (string) ($_SERVER['QUERY_STRING'] ?? '');
