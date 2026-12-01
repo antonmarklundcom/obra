@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "locale": "es-PY",
+  "stage": { "plane": [16, 9], "pinScreens": 4, "focusPortrait": 0.5, "dissolve": [0.45, 0.8], "minPinnedHeight": 460 },
+  "cta": {
+    "headline": "",
+    "offer": "Casas, quintas, piscinas, quinchos y reformas con una sola empresa a cargo: del terreno al presupuesto por escrito, y de la obra a la entrega.",
+    "proof": "[COMPLETAR]",
+    "button": { "label": "Consultar mi proyecto", "href": "" },
+    "form": { "label": "Completar el formulario", "href": "/cotizar/" },
+    "response": "Mandanos ubicación y una idea de lo que necesitás. Respondemos en horario comercial.",
+    "notes": ["Presupuesto por rubro, por escrito", "Un solo responsable de obra", "Sin precios por m² a ciegas"],
+    "method": { "label": "Ver qué construimos →", "href": "#servicios" },
+    "stickyOnPhone": true,
+    "illustrativeNote": "Secuencia ilustrativa de las etapas de una obra."
+  },
+  "modes": {
+    "film": {
+      "src": { "1080": "obra-film-1080.mp4", "720": "obra-film-720.mp4" },
+      "poster": "terminaciones",
+      "loop": true,
+      "loadTimeout": 12000,
+      "loopFade": 15.0,
+      "cues": [
+        { "step": "terreno", "at": 0 },
+        { "step": "limpieza", "at": 3.24 },
+        { "step": "fundacion", "at": 5.51 },
+        { "step": "estructura", "at": 7.79 },
+        { "step": "terminaciones", "at": 10.06 }
+      ]
+    }
+  },
+  "scene": { "type": "video", "fallback": "stills", "loadTimeout": 12000 },
+  "mediaBase": "/assets/hero/media/video/",
+  "poster": { "still": "terreno", "width": 1920, "height": 1080, "sizes": "100vw" },
+  "stills": [
+    { "id": "aereo", "src": "/assets/hero/media/recorrido-0-aereo", "widths": [960, 1920], "alt": "Vista aérea del terreno antes de empezar la obra." },
+    { "id": "terreno", "src": "/assets/hero/media/recorrido-1-terreno", "widths": [960, 1920], "alt": "Terreno vacío con pasto alto y un camino de tierra colorada, antes de empezar la obra." },
+    { "id": "limpieza", "src": "/assets/hero/media/recorrido-2-limpieza", "widths": [960, 1920], "alt": "El mismo terreno, desmalezado y nivelado, con el perímetro de la futura casa marcado con hilos y estacas." },
+    { "id": "fundacion", "src": "/assets/hero/media/recorrido-3-fundacion", "widths": [960, 1920], "alt": "La base de hormigón de la casa, con hierros a la vista, ladrillos apilados y arena en el terreno." },
+    { "id": "estructura", "src": "/assets/hero/media/recorrido-4-estructura", "widths": [960, 1920], "alt": "La casa con paredes de ladrillo, pilares y techo de tejas, todavía sin terminaciones." },
+    { "id": "terminaciones", "src": "/assets/hero/media/recorrido-5-terminaciones", "widths": [960, 1920], "alt": "La casa terminada: paredes blancas, puerta y ventanas colocadas, galería con piso y jardín con césped." }
+  ],
+  "clips": [
+    { "id": "aereo", "src": { "1080": "aereo-1080.mp4", "720": "aereo-720.mp4" }, "mode": "play", "rate": 2.8, "easeRate": true, "stills": { "start": "aereo", "end": "terreno" } },
+    { "id": "descenso", "src": { "1080": "descenso-1080.mp4", "720": "descenso-720.mp4" }, "mode": "play", "rate": 2.8, "easeRate": true, "stills": { "start": "terreno", "end": "terreno" } },
+    { "id": "limpieza", "src": { "1080": "limpieza-1080.mp4", "720": "limpieza-720.mp4" }, "mode": "scrub", "scrub": "intra", "frames": 120, "fps": 24, "stills": { "start": "terreno", "end": "limpieza" }, "progress": [0, 0.25], "dissolveFallback": true },
+    { "id": "fundacion", "src": { "1080": "fundacion-1080.mp4", "720": "fundacion-720.mp4" }, "mode": "scrub", "scrub": "intra", "frames": 120, "fps": 24, "stills": { "start": "limpieza", "end": "fundacion" }, "progress": [0.25, 0.5], "dissolveFallback": true },
+    { "id": "estructura", "src": { "1080": "estructura-1080.mp4", "720": "estructura-720.mp4" }, "mode": "scrub", "scrub": "intra", "frames": 120, "fps": 24, "stills": { "start": "fundacion", "end": "estructura" }, "progress": [0.5, 0.75], "dissolveFallback": true },
+    { "id": "terminaciones", "src": { "1080": "terminaciones-1080.mp4", "720": "terminaciones-720.mp4" }, "mode": "scrub", "scrub": "intra", "frames": 120, "fps": 24, "stills": { "start": "estructura", "end": "terminaciones" }, "progress": [0.75, 1], "dissolveFallback": true },
+    { "id": "puerta", "src": { "1080": "puerta-1080.mp4", "720": "puerta-720.mp4" }, "mode": "play", "rate": 2.8, "easeRate": true, "on": "click", "button": { "label": "Ver la entrada" }, "stills": { "start": "terminaciones", "end": "terminaciones" } }
+  ],
+  "steps": [
+    { "id": "terreno", "at": 0, "title": "Terreno" },
+    { "id": "limpieza", "at": 0.156, "title": "Limpieza y nivelación" },
+    { "id": "fundacion", "at": 0.406, "title": "Fundación" },
+    { "id": "estructura", "at": 0.656, "title": "Estructura" },
+    { "id": "terminaciones", "at": 0.906, "title": "Terminaciones" }
+  ],
+  "cards": [
+    { "id": "final", "at": "end", "show": 0.97, "title": "Después de la última etapa, tu casa.", "text": "Contanos dónde está tu terreno y qué querés construir, y vemos cómo seguir.", "button": { "label": "Quiero construir", "placement": "fin" } }
+  ],
+  "analytics": { "prefix": "hero", "event": "hero_step", "end": "fin", "max": 7 }
+}

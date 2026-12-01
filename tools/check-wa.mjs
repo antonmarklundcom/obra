@@ -27,7 +27,7 @@ function scanRepo() {
   let files;
   try { files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean); }
   catch { console.error('check-wa: git not available for the repo scan'); process.exit(2); }
-  const binary = new Set(['.webp', '.jpg', '.jpeg', '.png', '.gif', '.ico', '.zip', '.pdf', '.woff', '.woff2']);
+  const binary = new Set(['.webp', '.jpg', '.jpeg', '.png', '.gif', '.ico', '.zip', '.pdf', '.woff', '.woff2', '.mp4', '.avif', '.webm']);
   let scanned = 0;
   for (const f of files) {
     if (binary.has(extname(f).toLowerCase()) || f.startsWith('node_modules/') || f.includes('/node_modules/')) continue;

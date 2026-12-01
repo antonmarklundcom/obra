@@ -14,3 +14,8 @@ storage/*
 !storage/.gitkeep
 !storage/.htaccess
 tools/phpstan.phar
+
+# Hero video: the homepage film is tracked; the /recorrido/ clips (about 74 MB) are not, until they have a media host (see STATUS.md)
+/assets/hero/media/video/*
+!/assets/hero/media/video/obra-film-*.mp4
+/docs/hero/*.mp4

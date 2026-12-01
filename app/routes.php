@@ -18,6 +18,7 @@ function obra_routes(array $content, array $config = []): array
         '/nosotros/' => ['type' => 'about', 'title' => 'Sobre Obra | Constructora en ' . $area, 'description' => 'Constructora en ' . $area . ' de un grupo familiar con diseño en arq.com.py y carpintería en carpinteria.com.py. Un solo responsable de obra.', 'h1' => 'Una obra sale mejor cuando alguien ve el conjunto.', 'indexable' => true],
         '/privacidad/' => ['type' => 'privacy', 'title' => 'Política de privacidad | Obra', 'description' => 'Qué datos recibe Obra a través del sitio y cómo los usa para responder consultas y solicitudes de presupuesto.', 'h1' => 'Política de privacidad', 'indexable' => true],
         '/gracias/' => ['type' => 'thanks', 'title' => 'Estado de tu consulta | Obra', 'description' => 'Estado del envío de tu consulta a Obra.', 'h1' => 'Estado de tu consulta', 'indexable' => false],
+        '/recorrido/' => ['type' => 'recorrido', 'title' => 'Así se construye una casa, etapa por etapa | Obra', 'description' => 'Recorrido ilustrativo por las cinco etapas de una obra: terreno, limpieza y nivelación, fundación, estructura y terminaciones. Contanos tu proyecto.', 'h1' => 'Así se construye una casa, etapa por etapa', 'indexable' => false],
     ];
     foreach ($content['services'] as $slug => $service) {
         $routes['/' . $slug . '/'] = ['type' => 'service', 'slug' => $slug, 'title' => $service['title'], 'description' => $service['description'], 'h1' => $service['h1'], 'indexable' => true];

@@ -7,8 +7,9 @@ $content = require __DIR__ . '/app/content.php';
 require_once __DIR__ . '/app/routes.php';
 require_once __DIR__ . '/app/layout.php';
 require_once __DIR__ . '/app/pages.php';
+require_once __DIR__ . '/app/hero.php';
 
-obra_security_headers();
+obra_security_headers(obra_hero_media_origin());
 $routes = obra_routes($content, $config);
 $path = obra_path();
 $query = (string) ($_SERVER['QUERY_STRING'] ?? '');
@@ -100,10 +101,15 @@ if ($route['type'] === 'service') {
 }
 
 // Precarga de la imagen principal (LCP): la misma URL, srcset y sizes que el <img> del hero.
-if (in_array($route['type'], ['home', 'service', 'child'], true)) {
-    $heroSlug = $route['type'] === 'home' ? 'home' : $route['slug'];
+if (in_array($route['type'], ['service', 'child'], true)) {
+    $heroSlug = $route['slug'];
     $heroChild = $route['type'] === 'child' ? $route['child'] : '';
     $route['preload'] = ['href' => obra_service_image($heroSlug, $heroChild), 'srcset' => obra_reference_srcset($heroSlug, $heroChild), 'sizes' => '(min-width:1024px) 45vw, 100vw'];
+}
+// Hero animado ("/" y "/recorrido/"): precarga del primer cuadro y carga de hero.css / hero.js.
+if (in_array($route['type'], ['home', 'recorrido'], true)) {
+    $route['hero'] = true;
+    $route['preload'] = obra_hero_poster($route['type'] === 'home' ? 'film' : 'scroll'); // '/': la casa terminada; '/recorrido/': el terreno
 }
 
 obra_head($config, $route, $path, $schemas);
@@ -121,6 +127,7 @@ match ($route['type']) {
     'about' => obra_page_about($config, $content, $route),
     'privacy' => obra_page_privacy($config, $route),
     'thanks' => obra_page_thanks($config, $route),
+    'recorrido' => obra_page_recorrido($config, $route),
     default => throw new LogicException('Unknown route type'),
 };
 ?></main><?php obra_footer($config, $content, $route); ?>

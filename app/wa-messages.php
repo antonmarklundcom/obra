@@ -10,6 +10,14 @@ return [
             'sticky' => 'Hola, tengo una obra en mente y quiero consultarles. ¿Tienen un minuto?',
             'header' => 'Hola, quiero hablar con ustedes sobre una obra. ¿Me pueden atender por acá?',
             'footer' => 'Hola, tengo una duda general sobre construir en Paraguay. ¿Me la pueden responder?',
+            'fin' => 'Hola, vi cómo se construye una casa etapa por etapa y quiero empezar la mía. ¿Cómo seguimos?',
+        ],
+        '/recorrido/' => [
+            'hero' => 'Hola, entré al recorrido de una obra y quiero contarles mi proyecto. ¿Por dónde empezamos?',
+            'fin' => 'Hola, terminé de ver las etapas de la obra y quiero construir en mi terreno. ¿Me ayudan?',
+            'sticky' => 'Hola, estoy viendo cómo se construye una casa y quiero consultarles. ¿Me responden por acá?',
+            'header' => 'Hola, vi el recorrido de una obra y quiero hablar con alguien del equipo. ¿Es posible?',
+            'footer' => 'Hola, después del recorrido de obra me quedó una pregunta general. ¿Me la contestan?',
         ],
         '/servicios/' => [
             'hero' => 'Hola, vi todo lo que construyen y no sé cuál servicio me conviene. ¿Me orientan?',

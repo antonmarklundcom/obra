@@ -1,0 +1,70 @@
+# HANDOFF: animated hero ("recorrido")
+
+Branch `claude/hero-recorrido-20261201`. Started 2026-12-01.
+
+## What it is
+The homepage hero is a scroll-driven sequence of a house being built on an empty plot.
+The same sequence runs on `/recorrido/` (noindex, not in the sitemap).
+
+## Player: obra's own, not the arq one
+Method and contract: `C:\Projects\arq\docs\hero-engine-method.md` (sections 4, 5, 7b).
+The arq player (`C:\Projects\arq\assets\recorrido\js`, untracked there on 2026-12-01) was
+not copied, for three reasons:
+1. It runs scrub clips first and play clips only after a hotspot click. This story starts
+   with two played clips, then four scrubbed ones.
+2. Its markup uses inline `style=""` attributes, which obra's CSP (`style-src 'self'`) blocks.
+3. It was still being written by another session.
+
+So obra has a small player built to the same contract, plain JS, no bundler, no libraries:
+- `app/hero/recorrido.json`: the config (clips, stills, steps, cards, texts).
+- `app/hero.php`: renderer for both pages.
+- `assets/hero/hero.js`, `assets/hero/hero.css`: core plus the `stills` scene.
+  A comment in `hero.js` marks where the `video` scene plugs in.
+- `tools/hero-audit.mjs`: viewport audit with screenshots (not part of `verify.sh`).
+
+## Reference prompts
+"lumen-roof-hero" was opened through the MotionSites MCP: it has no video at all, only a
+hidden-swap trick and a 16:9 scale unit. "Fjordlund" could not be found by search or id.
+Its techniques are taken from section 1 of the method file, which was written from it.
+
+## Media
+- 8 stills, Nano Banana 2.1, 2k: `docs/hero/manifest.json` (job ids, prompts, URLs, cost)
+  and `docs/hero/contact-sheet.jpg`. Source PNGs: `C:\dev\.cache\obra-hero\src` (not in git).
+- Stills 4 and 5 have the sky of still 1 composited back in (the model changed the clouds).
+- Encode script: `C:\dev\.cache\obra-hero\encode.sh` (grade, light grain, WebP 1920 and 960).
+- Stills are served from `assets/hero/media/` on the site itself, so the poster needs no
+  second host at first paint.
+
+## Video pass (built 2026-12-01, not merged)
+- Model: Kling 4.0 (bake-off winner in the method file), 5 s, 1080p, no audio, 18.75 credits
+  per clip. 9 jobs, 168.75 credits of the 250 cap.
+- Clips: aereo (starts on S0, no end frame), descenso (starts on aereo's last frame, ends on
+  S1), limpieza, fundacion, estructura, terminaciones (still to still, scrubbed), puerta
+  (S5, S6 as middle frame, S7; on click). S6 and S7 are cropped tighter so the porch roof is
+  out of frame: the model draws that roof as a front gable, which does not match S5.
+- Sources: `C:\dev\.cache\obra-hero\vid`. Encode: `C:\dev\.cache\obra-hero\encode-clip.sh`
+  (same grade as the stills, 1080p and 720p, scrub clips all-intra). Output goes to
+  `assets/hero/media/video/`, which is gitignored until the media host is decided.
+- Player: `video` scene in `assets/hero/hero.js`; the `stills` scene stays underneath as
+  the base layer and the fallback. `mediaBase` in `app/hero/recorrido.json` is the only
+  place the clip location lives; an absolute https `mediaBase` is added to the CSP
+  `img-src` and `media-src` automatically.
+- Hosting is open: obra.com.py is on Hostinger nameservers and no R2 credentials are set.
+  Do not merge before the clips have a home, or the live page will request missing files.
+- `tools/hero-record.mjs` records the page (phone and desktop) to `audit-shots/hero/`.
+
+## Film mode (homepage, 2026-12-01)
+Anton rejected the scroll-driven hero for the homepage (too slow). The homepage now uses
+`modes.film` in `app/hero/recorrido.json`: one looping film, `obra-film-{1080,720}.mp4`,
+with cue times for the stage label. `obra_hero_recorrido()` takes the mode from its caller:
+`film` on "/", `scroll` on "/recorrido/". The scroll config stays at the top level of the JSON.
+The film is cut with ffmpeg from the raw clips in `C:/dev/.cache/obra-hero/vid`
+(aereo 2.8x, first 3.2 s of descenso 2.2x, the four stages 2.2x, 3.2 s hold, 0.7 s fade back
+to the first frame; master `film-master.mp4`). If the cut changes, update the cue times.
+The homepage poster is still 5 (finished house); /recorrido/ keeps still 1.
+
+## Gate changes made on purpose
+- `tools/check-reference-images.mjs`: for the home page it now asserts the new hero poster.
+- `tools/pw-check.mjs`: the LCP preload check also accepts `/assets/hero/media/`.
+- `tools/check-wa.mjs`: skips `.mp4`, `.avif`, `.webm`.
+- `tools/verify.mjs`: the events step covers the new `hero_step` event.

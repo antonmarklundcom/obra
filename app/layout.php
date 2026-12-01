@@ -47,6 +47,7 @@ function obra_head(array $config, array $route, string $path, array $schemas = [
  fetchpriority="high"><?php endif; ?>
 <link rel="stylesheet" href="<?= h(obra_asset('/assets/css/site.css')) ?>">
 <link rel="stylesheet" href="<?= h(obra_asset('/assets/css/conversion.css')) ?>">
+<?php if (!empty($route['hero'])): ?><link rel="stylesheet" href="<?= h(obra_asset('/assets/hero/hero.css')) ?>"><?php endif; ?>
 <?php foreach ($schemas as $schema): ?><script type="application/ld+json"><?= obra_json($schema) ?></script>
 <?php endforeach; ?>
 <?php if (preg_match('/^G-[A-Z0-9]+$/', (string) $config['analytics_id'])): ?><meta name="obra-analytics" content="<?= h($config['analytics_id']) ?>"><?php endif; ?>
@@ -136,7 +137,7 @@ function obra_footer(array $config, array $content, array $route = []): void
 <?php if ($waSticky): ?><a class="wa-fab" href="<?= h($waSticky) ?>"<?= obra_wa_attrs($stickyPlacement === 'sticky' ? 'fab' : $stickyPlacement, $waService) ?>
  aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 1.9 17.7L.3 23.6l6-1.6A11.7 11.7 0 0 0 12 23.4h.1A11.8 11.8 0 0 0 20.5 3.5Zm-8.4 17.9h-.1a9.7 9.7 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4a9.8 9.8 0 1 1 8.3 4.5Zm5.4-7.3c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.5.3-.5c.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.6-.5-.8-.5h-.7c-.2 0-.6.1-.9.4-.3.4-1.3 1.3-1.3 3.1s1.3 3.6 1.5 3.8c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 1.8-.8 2.1-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4Z"/></svg></a><?php endif; ?>
 <div class="cookie-banner" data-cookie hidden><p>Usamos Google Analytics para medir visitas solo si aceptás las cookies. <a href="/privacidad/">Más información</a>.</p><div><button type="button" data-cookie-deny>Solo necesarias</button><button type="button" data-cookie-accept>Aceptar</button></div></div>
-<script src="<?= h(obra_asset('/assets/js/site.js')) ?>" defer></script></body></html><?php
+<script src="<?= h(obra_asset('/assets/js/site.js')) ?>" defer></script><?php if (!empty($route['hero'])): ?><script src="<?= h(obra_asset('/assets/hero/hero.js')) ?>" defer></script><?php endif; ?></body></html><?php
 }
 
 /** @param list<array{label: string, path: string}> $items */
