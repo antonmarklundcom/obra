@@ -77,13 +77,13 @@ $service = obra_post('service', 80); $specialty = obra_post('specialty', 80);
 $location = obra_post('location', 120); $terrain = obra_post('terrain', 20); $financing = obra_post('financing', 20); $messageText = obra_post('message', 1600);
 $consent = obra_post('consent', 5) === '1'; $serviceValid = isset($content['services'][$service]) || $service === 'otro';
 if (!isset($content['children'][$service][$specialty])) { $specialty = ''; }
-$small = obra_is_small_enquiry($service, $specialty); $errors = [];
+$errors = [];
 if ($name === '') { $errors['name'] = 'Completá tu nombre.'; }
 if (!preg_match('/^5959\d{8}$/', $phone)) { $errors['phone'] = 'Usá un WhatsApp paraguayo válido, por ejemplo 0981 123 456.'; }
 if (!$serviceValid) { $errors['service'] = 'Elegí el servicio que necesitás.'; }
 if ($location === '') { $errors['location'] = 'Indicá ciudad o barrio.'; }
-if ((!$small || $terrain !== '') && !isset($content['terrain'][$terrain])) { $errors['terrain'] = 'Indicá la situación del terreno.'; }
-if ((!$small || $financing !== '') && !isset($content['financing'][$financing])) { $errors['financing'] = 'Elegí una opción de financiación.'; }
+if ($terrain !== '' && !isset($content['terrain'][$terrain])) { $errors['terrain'] = 'Indicá la situación del terreno.'; }
+if ($financing !== '' && !isset($content['financing'][$financing])) { $errors['financing'] = 'Elegí una opción de financiación.'; }
 if (obra_len($messageText) < 20) { $errors['message'] = 'Describí el proyecto en al menos 20 caracteres.'; }
 if (!$consent) { $errors['consent'] = 'Aceptá el uso de tus datos para responder la consulta.'; }
 $values['service'] = $serviceValid ? $service : ''; $values['specialty'] = $specialty;
@@ -96,7 +96,7 @@ $labels = ['service' => $service === 'otro' ? 'otro tipo de obra' : $content['se
 if ($specialty !== '') { $labels['service'] .= ' · ' . $content['children'][$service][$specialty]['name']; }
 $originPath = obra_safe_return(obra_post('origin_path', 300), '/cotizar/');
 $placement = preg_replace('/[^a-z0-9-]/', '', obra_post('placement', 20)) ?: 'form';
-$message = obra_wa_form_text(['name' => $name, 'service' => $labels['service'], 'location' => $location, 'terrain' => $labels['terrain'], 'financing' => $labels['financing'], 'project' => $messageText, 'page' => $originPath]);
+$message = obra_wa_form_text(['name' => $name, 'service' => $labels['service'], 'location' => $location, 'terrain' => $content['terrain'][$terrain] ?? '', 'financing' => $content['financing'][$financing] ?? '', 'project' => $messageText, 'page' => $originPath]);
 $attribution = [];
 foreach (obra_attribution_keys() as $key) { $v = preg_replace('/[^A-Za-z0-9_\-\.\/%+ ]/', '', obra_post($key, 200)) ?? ''; if ($v !== '') { $attribution[$key] = $v; } }
 $payload = ['name' => $name, 'phone' => '+' . $phone, 'message' => $message, 'source' => 'site:obra-com-py', 'page_url' => $pageUrl, 'idempotency_key' => bin2hex(random_bytes(16)), 'fields' => ['service' => $service, 'specialty' => $specialty, 'location' => $location, 'terrain' => $terrain, 'financing' => $financing, 'project' => $messageText, 'origin_path' => $originPath, 'placement' => $placement, 'submitted_at' => gmdate('c')] + $attribution];

@@ -193,12 +193,9 @@ function obra_contact_form(array $config, array $content): void
     <label for="field-message">Contanos el proyecto<textarea id="field-message" name="message" required minlength="20" maxlength="1600" rows="4" placeholder="Qué existe hoy, medidas aproximadas y qué resultado buscás"<?= obra_field_error('message', $errors) ?>
 ><?= $value('message') ?></textarea><?php obra_error_text('message', $errors); ?><small data-brief-hint>Fotos y medidas ayudan. Podés compartirlas después por WhatsApp.</small></label>
     <details class="form-project-details" data-project-details<?= !$small || isset($errors['terrain']) || isset($errors['financing']) ? ' open' : '' ?>
-><summary>Terreno y financiación <span data-details-status><?= $small ? '(opcional para esta consulta)' : '(para planificar la obra)' ?>
-</span></summary><div class="field-grid"><label for="field-terrain">¿Ya tenés terreno?<select id="field-terrain" name="terrain"<?= !$small ? ' required' : '' ?>
-<?= obra_field_error('terrain', $errors) ?>><option value="">Seleccioná</option><?php foreach ($content['terrain'] as $key => $label): ?>
+><summary>Terreno y financiación <span>(opcional: si ya lo sabés, nos ayuda a planificar la obra)</span></summary><div class="field-grid"><label for="field-terrain">¿Ya tenés terreno?<select id="field-terrain" name="terrain"<?= obra_field_error('terrain', $errors) ?>><option value="">Seleccioná</option><?php foreach ($content['terrain'] as $key => $label): ?>
 <option value="<?= h($key) ?>"<?= ($values['terrain'] ?? '') === $key ? ' selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select><?php obra_error_text('terrain', $errors); ?>
-</label><label for="field-financing">¿Cómo pensás financiar la obra?<select id="field-financing" name="financing"<?= !$small ? ' required' : '' ?>
-<?= obra_field_error('financing', $errors) ?>><option value="">Seleccioná</option><?php foreach ($content['financing'] as $key => $label): ?>
+</label><label for="field-financing">¿Cómo pensás financiar la obra?<select id="field-financing" name="financing"<?= obra_field_error('financing', $errors) ?>><option value="">Seleccioná</option><?php foreach ($content['financing'] as $key => $label): ?>
 <option value="<?= h($key) ?>"<?= ($values['financing'] ?? '') === $key ? ' selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select><?php obra_error_text('financing', $errors); ?>
 </label></div></details>
     <label class="check" for="field-consent"><input id="field-consent" type="checkbox" name="consent" value="1" required<?= ($values['consent'] ?? '') === '1' ? ' checked' : '' ?>

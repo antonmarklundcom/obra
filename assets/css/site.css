@@ -207,6 +207,14 @@ p{color:var(--muted)}
 .contact-details dd{margin:.2rem 0 0;color:var(--ink);font-weight:700}
 .contact-details p{color:#4d4b45}
 .contact-note{margin:1.2rem 0 0;font-size:.9rem}
+.contact-hero-first{padding-bottom:0}
+.contact-layout-first.section{padding-top:1.5rem}
+.contact-form-title{font-size:1.5rem;margin:0 0 1rem}
+.contact-side{display:grid;gap:1.5rem}
+.contact-checklist{background:var(--dark);color:#fff;padding:1.5rem;display:flex;flex-direction:column}
+.contact-checklist strong{color:var(--acid);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.8rem}
+.contact-checklist span{padding:.7rem 0;border-top:1px solid #494941;font-size:.9rem}
+.contact-details .action-row{margin:0 0 1rem}
 .contact-form{display:grid;gap:1.2rem;margin-top:2rem}
 .field-grid{display:grid;gap:1rem}
 .contact-form label{display:grid;gap:.5rem;font-size:.82rem;font-weight:800}
@@ -325,6 +333,10 @@ p{color:var(--muted)}
   .gallery-grid figure:last-child{grid-column:2}
   .contact-band{padding:72px;flex-direction:row;align-items:end;justify-content:space-between}
   .page-hero,.service-hero,.contact-hero{grid-template-columns:1.05fr .95fr;gap:6rem;padding:90px 0}
+  .contact-hero-first{grid-template-columns:1fr;padding:64px 0 0}
+  .contact-hero-first>div{display:grid;grid-template-columns:1.25fr .75fr;gap:0 6rem;align-items:end}
+  .contact-hero-first .eyebrow{grid-column:1/-1}
+  .contact-hero-first h1,.contact-hero-first>div>p:not(.eyebrow){margin-bottom:0}
   .page-hero.dark{grid-template-columns:1fr 1fr}
   .service-hero{min-height:640px}
   .service-hero figure{min-height:520px}
@@ -335,6 +347,8 @@ p{color:var(--muted)}
   .boundary>div:last-child{padding-left:clamp(3rem,7vw,7rem);padding-right:max(24px,calc((100vw - var(--max))/2))}
   .contact-layout{grid-template-columns:1.25fr .75fr;gap:6rem}
   .contact-details{position:sticky;top:110px;padding:2rem}
+  .contact-layout-first.section{padding-top:2.5rem}
+  .contact-side .contact-details{position:static}
   .legal-identity{grid-template-columns:.8fr 1.2fr;gap:6rem}
   .legal-copy section{display:grid;grid-template-columns:.6fr 1.4fr;gap:3rem}
   .thanks,.error-page{grid-template-columns:.7fr 1.3fr;gap:5rem}
