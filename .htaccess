@@ -13,6 +13,8 @@ RewriteRule ^ https://obra.com.py%{REQUEST_URI} [R=301,L]
 
 # Codigo interno: nunca servir app/, config/, docs/, tools/ por HTTP
 RewriteRule ^(app|config|docs|tools|storage)(/|$) - [R=404,L]
+# Documentacion interna (CLAUDE.md, README.md, ...): nunca por HTTP
+RewriteRule \.md$ - [NC,R=404,L]
 
 # Sitemap dinamico. /sitemap.php se redirige a la URL publica /sitemap.xml
 RewriteCond %{THE_REQUEST} \s/sitemap\.php[\s?] [NC]

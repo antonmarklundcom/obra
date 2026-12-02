@@ -79,7 +79,7 @@ try {
     if (r.status !== 301 || r.headers.get('location') !== to) routeFail.push(`${from} -> ${r.status} ${r.headers.get('location')} (want 301 ${to})`);
   }
   // /storage/: el router local devuelve 404; el "Require all denied" de storage/.htaccess solo aplica en Apache y no se prueba aqui.
-  for (const p of ['/app/', '/app/helpers.php', '/config/', '/config/site.php', '/docs/', '/tools/', '/storage/', '/storage/events-2026-01.log', '/no-existe/']) {
+  for (const p of ['/app/', '/app/helpers.php', '/config/', '/config/site.php', '/docs/', '/tools/', '/storage/', '/storage/events-2026-01.log', '/no-existe/', '/CLAUDE.md', '/README.md', '/STATUS.md', '/readme.MD']) {
     const r = await fetch(base + p, { redirect: 'manual' });
     if (r.status !== 404) routeFail.push(`${p} ${r.status} (want 404)`);
   }
