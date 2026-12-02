@@ -649,7 +649,7 @@ async function runFilmVideo(vw, vh, br, full) {
   const count = p => beacons.filter(b => /"hero_step"/.test(b) && b.includes(`"p":"${p}"`)).length;
   await page.goto(base + '/', { waitUntil: 'load' });
   try { await page.waitForFunction(() => { const v = document.querySelector('video'); return v && !v.paused && v.currentTime > 0.9; }, null, { timeout: 40000, polling: 50 }); } catch { f('the film did not start (currentTime never advanced)'); await ctx.close(); summary.push(`FAIL  ${where}`); return; }
-  const want = vw > 1280 && vw * 1 > 1400 ? '1080' : '720';
+  const want = Math.min(vw, vh) < 600 || vw < 760 ? '540' : Math.min(vw, vh) > 767 && vw > 1280 && vw * 1 > 1400 ? '1080' : '720'; // misma regla que pickQuality (screen = viewport aqui)
   if (!reqs.length || reqs.some(r => !r.endsWith(`-${want}.mp4`)) || !reqs.every(r => r.startsWith('obra-film-'))) f(`expected only obra-film-${want}.mp4, requested: ${[...new Set(reqs)].join(' ')}`);
   let st = await filmState(page);
   if (!st.on || !st.loop) f(`video flags: is-on ${st.on}, loop ${st.loop}`);
@@ -662,6 +662,25 @@ async function runFilmVideo(vw, vh, br, full) {
   const box = await page.evaluate(() => { const r = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }; return { v: r(document.querySelector('video')), i: r(document.querySelector('.rc-plane img')), cls: window.__cls }; });
   if (box.v.some((x, k) => Math.abs(x - box.i[k]) > 1)) f(`the video box ${box.v} differs from the poster box ${box.i}`);
   if (box.cls > 0.0005) f(`hero layout shift ${box.cls.toFixed(4)} while the film fades in (want 0)`);
+  // boton pausar/reproducir: visible con la pelicula, 44x44, sin tapar H1, boton de WhatsApp, etiqueta, avance, cabecera ni boton redondo
+  const pb = await page.evaluate(() => {
+    const b = document.querySelector('[data-rc-pause]'); if (!b || b.hidden) return null;
+    const r = e => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom }; };
+    const txt = e => { const g = document.createRange(); g.selectNodeContents(e); return r(g); };
+    const lab = document.querySelector('[data-rc-label].is-active'), fab = document.querySelector('.wa-fab');
+    const q = b.getBoundingClientRect(), hit = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2);
+    return { box: r(b), name: b.textContent.trim(), focusable: b.tabIndex >= 0, h1: txt(document.querySelector('.rc-copy h1')), cta: r(document.querySelector('.rc-copy a[data-wa="hero"]')),
+      label: lab ? txt(lab) : null, progress: r(document.querySelector('.rc-progress')), header: r(document.querySelector('.site-header')),
+      fab: fab && getComputedStyle(fab).display !== 'none' ? r(fab) : null, plane: r(document.querySelector('[data-rc-plane]')), hit: !!hit && (hit === b || b.contains(hit)) };
+  });
+  if (!pb) f('no visible pause button while the film plays');
+  else {
+    const w = pb.box.r - pb.box.l, h = pb.box.b - pb.box.t;
+    if (w < 44 || h < 44) f(`pause button ${Math.round(w)}x${Math.round(h)} (min 44x44)`);
+    if (pb.name !== 'Pausar el video' || !pb.focusable || !pb.hit) f(`pause button name "${pb.name}", focusable ${pb.focusable}, on top ${pb.hit}`);
+    for (const k of ['h1', 'cta', 'label', 'progress', 'header', 'fab']) if (pb[k] && overlaps(pb.box, pb[k])) f(`pause button overlaps ${k}`);
+    if (pb.box.l < pb.plane.l || pb.box.r > pb.plane.r || pb.box.t < pb.plane.t || pb.box.b > pb.plane.b) f('pause button is not on the film');
+  }
   await page.screenshot({ path: join(shots, `${tag}-start.png`) });
   if (full) {
     // bucle: cerca del final, da la vuelta sola; la etiqueta vuelve a "Terreno"
@@ -696,6 +715,25 @@ async function runFilmVideo(vw, vh, br, full) {
     const h3 = await filmState(page); await sleep(400); const h4 = await filmState(page);
     if (h3.paused || h4.t === h3.t) f('the film did not resume when the tab came back');
     if (count('film') !== 1 || count('loop') !== 1) f(`beacons after pause/resume: film ${count('film')}, loop ${count('loop')} (want 1 each)`);
+    // pausa del visitante: se mantiene al salir y volver a la vista y al ocultar y mostrar la pestana; el teclado la quita
+    if (pb) {
+      const name = () => page.evaluate(() => document.querySelector('[data-rc-pause]').textContent.trim());
+      await page.click('[data-rc-pause]'); await sleep(400);
+      const u1 = await filmState(page); await sleep(400); const u2 = await filmState(page);
+      if (!u1.paused || Math.abs(u2.t - u1.t) > 0.02) f('the pause button did not pause the film');
+      if (await name() !== 'Reproducir el video') f(`paused: button name is "${await name()}" (want "Reproducir el video")`);
+      await page.screenshot({ path: join(shots, `${tag}-paused.png`) });
+      await page.evaluate(() => { const h = document.querySelector('[data-rc-hero]'); window.scrollTo({ top: h.getBoundingClientRect().bottom + scrollY + 40, behavior: 'instant' }); }); await sleep(600);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await sleep(900);
+      await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await sleep(300);
+      await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await sleep(900);
+      const u3 = await filmState(page);
+      if (!u3.paused || Math.abs(u3.t - u2.t) > 0.02) f('a user pause was undone by scrolling back or by the tab coming back');
+      await page.focus('[data-rc-pause]'); await page.keyboard.press('Enter'); await sleep(700);
+      const u4 = await filmState(page); await sleep(400); const u5 = await filmState(page);
+      if (u4.paused || u5.t === u4.t) f('Enter on the button did not resume the film');
+      if (await name() !== 'Pausar el video') f(`playing again: button name is "${await name()}" (want "Pausar el video")`);
+    }
   }
   // contraste del texto blanco sobre cada cuadro: en cada cue y barrido cada 2,5 s
   const times = [...CUES.map(c => c[1] + 0.5), ...Array.from({ length: 7 }, (_, i) => 0.25 + i * 2.5)];
@@ -718,7 +756,7 @@ async function runFilmNoVideo(vw, vh, kind, br) {
   const { ctx, page, errs } = await open(vw, vh, kind === 'reduced' ? { reducedMotion: 'reduce' } : {}, br, kind === 'blocked');
   if (kind === 'nojs') await page.route('**/*.js*', route => route.abort());
   if (kind === 'blocked') await page.route(/\.mp4/, route => route.abort());
-  if (['saveData', '2g', 'slow-2g'].includes(kind)) await page.addInitScript(k => Object.defineProperty(navigator, 'connection', { value: k === 'saveData' ? { saveData: true, effectiveType: '4g' } : { saveData: false, effectiveType: k }, configurable: true }), kind);
+  if (['saveData', '2g', 'slow-2g', '3g'].includes(kind)) await page.addInitScript(k => Object.defineProperty(navigator, 'connection', { value: k === 'saveData' ? { saveData: true, effectiveType: '4g' } : { saveData: false, effectiveType: k }, configurable: true }), kind);
   const reqs = mp4Requests(page);
   await page.goto(base + '/', { waitUntil: 'load' });
   await sleep(kind === 'blocked' ? 3500 : 3000);
@@ -728,9 +766,10 @@ async function runFilmNoVideo(vw, vh, kind, br) {
     const segs = [...document.querySelectorAll('[data-rc-seg] i')].map(i => { const m = getComputedStyle(i).transform.match(/matrix\(([^,]+)/); return m ? +m[1] : 1; });
     const img = document.querySelector('.rc-plane img'), b = img.getBoundingClientRect();
     const note = [...document.querySelectorAll('.rc-note')].some(e => e.getBoundingClientRect().height > 0 && /ilustrativa/.test(e.textContent));
-    return { vids: document.querySelectorAll('video').length, act, segs, poster: /recorrido-5-terminaciones/.test(img.currentSrc) && img.complete && b.width > 100, note, list: getComputedStyle(document.querySelector('.rc-fallback')).display !== 'none', hscroll: document.documentElement.scrollWidth > innerWidth + 1 };
+    return { vids: document.querySelectorAll('video').length, pause: !!document.querySelector('[data-rc-pause]:not([hidden])'), act, segs, poster: /recorrido-5-terminaciones/.test(img.currentSrc) && img.complete && b.width > 100, note, list: getComputedStyle(document.querySelector('.rc-fallback')).display !== 'none', hscroll: document.documentElement.scrollWidth > innerWidth + 1 };
   });
   if (st.vids) f(`${st.vids} <video> elements left`);
+  if (st.pause) f('the pause button is shown without a film');
   if (!st.poster) f('the finished-house poster is not shown');
   if (st.act.length !== 1 || !/05\s*\/\s*05\s*Terminaciones/.test(st.act[0])) f(`label should be 05/05 Terminaciones, got ${JSON.stringify(st.act)}`);
   if (st.segs.length !== 5 || st.segs.some(v => v < 0.99)) f(`segments should all be full: ${st.segs}`);
@@ -753,11 +792,11 @@ async function runFilmNoVideo(vw, vh, kind, br) {
 function filmJobs(jobs, only) {
   if (only && only !== 'film') return;
   for (const [vw, vh] of VIEWPORTS) jobs.push([`film layout ${vw}x${vh}`, br => runFilmLayout(vw, vh, br)]);
-  for (const [vw, vh, kind] of [[390, 844, 'reduced'], [1366, 768, 'reduced'], [1366, 768, 'saveData'], [390, 844, 'saveData'], [1366, 768, '2g'], [1366, 768, 'slow-2g'], [390, 844, 'blocked'], [1366, 768, 'blocked'], [1366, 768, 'nojs']]) jobs.push([`film ${kind} ${vw}x${vh}`, br => runFilmNoVideo(vw, vh, kind, br)]);
+  for (const [vw, vh, kind] of [[390, 844, 'reduced'], [1366, 768, 'reduced'], [1366, 768, 'saveData'], [390, 844, 'saveData'], [1366, 768, '2g'], [1366, 768, 'slow-2g'], [390, 844, '3g'], [390, 844, 'blocked'], [1366, 768, 'blocked'], [1366, 768, 'nojs']]) jobs.push([`film ${kind} ${vw}x${vh}`, br => runFilmNoVideo(vw, vh, kind, br)]);
 }
 function filmVideoJobs(jobs, only) {
   if (only && only !== 'film') return;
-  for (const [vw, vh, full] of [[390, 844, true], [1366, 768, true], [1920, 1080, false], [2560, 1440, false], [320, 568, false]]) jobs.push([`film video ${vw}x${vh}`, br => runFilmVideo(vw, vh, br, full)]);
+  for (const [vw, vh, full] of [[390, 844, true], [1366, 768, true], [768, 1024, false], [1920, 1080, false], [2560, 1440, false], [320, 568, false]]) jobs.push([`film video ${vw}x${vh}`, br => runFilmVideo(vw, vh, br, full)]);
 }
 
 function videoJobs(jobs, only) {

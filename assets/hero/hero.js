@@ -52,10 +52,12 @@
 
   // ---------- Compartido por las escenas de video (modos "film" y "scroll") ----------
   const conn = navigator.connection || {};
-  const videoWanted = () => !conn.saveData && !/^(slow-)?2g$/.test(conn.effectiveType || '');
+  const videoWanted = () => !conn.saveData && !/^(slow-2g|2g|3g)$/.test(conn.effectiveType || ''); // 3g como 2g: solo la imagen
   const canPlayH264 = () => !!document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"');
-  let quality = ''; // 1080 o 720: se decide una sola vez
-  const pickQuality = () => quality || (quality = Math.min(screen.width, screen.height) > 767 && el.stage.clientWidth > 1280 && el.stage.clientWidth * (window.devicePixelRatio || 1) > 1400 ? '1080' : '720');
+  let quality = ''; // 1080, 720 o 540 (telefonos: pantalla chica o escenario angosto): se decide una sola vez
+  const pickQuality = () => quality || (quality = Math.min(screen.width, screen.height) < 600 || el.stage.clientWidth < 760 ? '540'
+    : Math.min(screen.width, screen.height) > 767 && el.stage.clientWidth > 1280 && el.stage.clientWidth * (window.devicePixelRatio || 1) > 1400 ? '1080' : '720');
+  const pickFile = f => f[pickQuality()] || f['720'] || f['1080'] || f['540']; // un archivo que falta en el JSON: el mas cercano
 
   // <video> de fondo: muted y playsinline como propiedad Y atributo, antes de src (iOS); sin controles, PiP ni cast.
   function newVideo() {
@@ -171,7 +173,7 @@
     }
 
     const tryLoad = e => { // sin src (clip no publicado): falla sin pedir nada y la etapa usa el fundido de fotos
-      const f = e.clip.src || {}, file = f[pickQuality()] || f['720'] || f['1080'];
+      const f = e.clip.src || {}, file = pickFile(f);
       return file ? loadMedia(e.v, mediaBase + file, loadTimeout) : Promise.resolve(false);
     };
 
@@ -347,7 +349,7 @@
         v = newVideo(); v.classList.add('is-film'); v.loop = film.loop !== false;
         el.plane.appendChild(v);
         const f = film.src || {};
-        ready = await loadMedia(v, (config.mediaBase || '') + (f[pickQuality()] || f['720'] || f['1080']), loadTimeout);
+        ready = await loadMedia(v, (config.mediaBase || '') + pickFile(f), loadTimeout);
         if (alive && !ready) drop();
         return alive && ready;
       },
@@ -405,10 +407,21 @@
       el.labels.forEach((n, i) => n.classList.toggle('is-active', i === el.labels.length - 1)); active = el.labels.length - 1;
       el.segs.forEach((seg, k) => { fills[k] = 1; seg.firstElementChild.nextElementSibling.style.removeProperty('transform'); });
     }
-    const dropScene = () => { const s = scene; scene = null; loaded = false; if (s) s.fallback(); posterHud(); };
-    const sync = () => { if (scene && loaded) { if (inView && !document.hidden) scene.play(); else scene.stop(); } };
+    // Boton pausar/reproducir (WCAG 2.2.2): solo existe mientras hay pelicula. La pausa del visitante manda: ni volver a la
+    // vista ni volver a la pestana la reanudan. El texto de cada estado viene del HTML (data-label-*).
+    const pauseBtn = $('[data-rc-pause]'), pauseName = pauseBtn && pauseBtn.querySelector('.rc-sr');
+    let userPaused = false;
+    function setPauseBtn(show) {
+      if (!pauseBtn) return;
+      pauseBtn.hidden = !show;
+      pauseBtn.classList.toggle('is-paused', userPaused);
+      pauseName.textContent = pauseBtn.getAttribute(userPaused ? 'data-label-play' : 'data-label-pause');
+    }
+    const dropScene = () => { const s = scene; scene = null; loaded = false; if (s) s.fallback(); posterHud(); userPaused = false; setPauseBtn(false); };
+    const sync = () => { if (scene && loaded) { if (inView && !document.hidden && !userPaused) scene.play(); else scene.stop(); } };
+    if (pauseBtn) pauseBtn.addEventListener('click', () => { if (!scene || !loaded) return; userPaused = !userPaused; setPauseBtn(true); sync(); });
     const sceneCtx = {
-      begun: () => emit('film'),
+      begun: () => { emit('film'); setPauseBtn(true); },
       frame: (t, d) => { if (prevT > d - 1.5 && t < prevT - 1) emit('loop'); prevT = t; renderHud(t, d); }, // 'loop': primera vuelta completa
       degrade: dropScene,
     };

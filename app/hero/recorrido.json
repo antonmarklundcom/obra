@@ -16,7 +16,7 @@
   },
   "modes": {
     "film": {
-      "src": { "1080": "obra-film-1080.mp4", "720": "obra-film-720.mp4" },
+      "src": { "1080": "obra-film-1080.mp4", "720": "obra-film-v2-720.mp4", "540": "obra-film-v2-540.mp4" },
       "poster": "terminaciones",
       "loop": true,
       "loadTimeout": 12000,
