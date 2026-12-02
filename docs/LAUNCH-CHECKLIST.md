@@ -44,7 +44,7 @@ Cuando el CRM no acepta un lead, `form.php` lo guarda en `storage/leads-pending/
 
 ## Estado de esta entrega
 
-- [x] 56 URLs indexables renderizadas (12 hubs + 29 especialidades + 8 guías + 7 páginas fijas), sin avisos PHP; todos los enlaces internos verificados.
+- [x] 74 URLs indexables renderizadas (14 hubs + 37 especialidades + 16 guías + 7 páginas fijas; recuento del sitemap al 2026-12-01), sin avisos PHP; todos los enlaces internos verificados.
 - [x] Menú de servicios en tres niveles y menú de guías, verificados en escritorio y móvil.
 - [x] SEO técnico: canonical, 301 sin barra final y desde URLs viejas, sitemap dinámico con lastmod, schemas `GeneralContractor` + `Service` + `FAQPage` + `BreadcrumbList`.
 - [x] Responsive verificado a 390 y 1280 px, sin scroll horizontal.
@@ -54,7 +54,7 @@ Cuando el CRM no acepta un lead, `form.php` lo guarda en `storage/leads-pending/
 
 ## Fundación 2026-09-30 (sesión 1)
 
-- [x] `tools/verify.sh` / `tools/verify.ps1` en verde: php -l, 56 rutas 200, 14 redirecciones 301, rutas internas 404, matriz del formulario (mock success/fail/sin definir), check-wa, audit + seo-diff contra `docs/audit/audit-before.json`, Playwright 1366 y 390.
+- [x] `tools/verify.sh` / `tools/verify.ps1` en verde: php -l, 74 rutas 200, 14 redirecciones 301, rutas internas 404, matriz del formulario (mock success/fail/sin definir), check-wa, audit + seo-diff contra `docs/audit/audit-before.json`, Playwright 1366 y 390.
 - [x] Mapa de mensajes de WhatsApp (`app/wa-messages.php`), sin selector "¿Cómo seguimos?", barra fija móvil, enlace `tel:`.
 - [x] Contenido partido en `app/content/sub/` y `app/content/guides/` (HTML idéntico antes/después).
 - [x] 30 meta descriptions ≤155 caracteres (`docs/audit/approved-changes.json`).
@@ -63,7 +63,7 @@ Cuando el CRM no acepta un lead, `form.php` lo guarda en `storage/leads-pending/
 - [x] Especificación de contenido y briefs para la sesión 2 (`docs/seo/CONTENT-SPEC.md`, `docs/seo/content-briefs/`).
 - [ ] Páginas de confianza (/nosotros/, /como-trabajamos/, /cotizar/) con datos reales: esperan los datos públicos del negocio (D8).
 - [ ] Verificación en vivo después del deploy (el entorno de nube no llega a obra.com.py): ver los comandos en `docs/reports/BUILD-REPORT-20260930-foundation.md`.
-- [ ] Si el deploy es por zip: al subir, los archivos viejos `app/content-sub.php` y `app/content-guides.php` pueden borrarse del servidor (ya no se usan; igual quedan bloqueados por .htaccess).
+- [ ] Al subir el zip, los archivos viejos `app/content-sub.php` y `app/content-guides.php` pueden borrarse del servidor (ya no se usan; igual quedan bloqueados por .htaccess).
 
 ## Sesión de cierre 2026-09-30
 - [x] Enlace a carpinteria corregido: `/aberturas/` no existe; ahora `/ventanas/` (quinchos cerrados).
@@ -71,8 +71,8 @@ Cuando el CRM no acepta un lead, `form.php` lo guarda en `storage/leads-pending/
 - [ ] Verificación en vivo (O1): NO EJECUTADA, obra.com.py no es alcanzable desde el contenedor (403 del proxy).
 - [ ] `live_paths` de arq y carpinteria: siguen vacíos hasta confirmar HEAD 200 en vivo (`/aluminio/ /ventanas/ /cocinas/ /portones/` en carpinteria).
 - [ ] Datos públicos del negocio (D8) y páginas de confianza: sin datos, NO EJECUTADO.
-- [x] Deploy: Git auto-deploy desde `main` (confirmado por Anton): cada merge publica.
-- [x] Endpoint de VenderCRM por defecto en `config/site.php` (`https://crm.clientes.com.py/api/v1/leads`). Falta solo `crm_api_key` en `config/local.php` del servidor (archivo no versionado; Git deploy no lo toca).
+- [x] Deploy por zip: `node tools/package.mjs` arma el zip y se sube a mano a `public_html/`. Un merge a `main` no publica nada. `version.txt` dentro del zip lleva la fecha del build (`live-check rAAAAMMDD obra`) para confirmar qué versión está en vivo.
+- [x] Endpoint de VenderCRM por defecto en `config/site.php` (`https://crm.clientes.com.py/api/v1/leads`). Falta solo `crm_api_key` en `config/local.php` del servidor (archivo no versionado; el zip no lo incluye y subirlo no lo pisa).
 - [ ] Imágenes con Higgsfield (presupuesto 50 créditos): NO EJECUTADO, el contenedor no descarga de `*.cloudfront.net` (403). Ver `higgsfield-image-pipeline`, Rule 2.
 - [x] /nosotros/ y /como-trabajamos/: experiencia del responsable de obra (más de 20 años) y equipo propio numeroso, sin cifras ni nombres inventados. Razón social, RUC, email y domicilio siguen vacíos hasta `config/local.php`.
 - [x] 3 guías de búsqueda con intención de compra, sin precios: `/guias/costo-quincho/`, `/guias/costo-piscina/`, `/guias/techo-losa-chapa/` (59 URLs indexables). Pendiente: revisar con el responsable de obra que el contenido técnico coincida con su práctica.
