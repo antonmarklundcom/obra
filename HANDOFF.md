@@ -87,7 +87,8 @@ The homepage poster is still 5 (finished house); /recorrido/ keeps still 1.
 Anton parked this work on 2026-12-01 to spend time, Claude usage and Higgsfield credits elsewhere.
 - Code: `main` (hero merged in PR 30). Not deployed until the zip is uploaded.
 - Review of the whole site: `docs/reports/review-2026-12-01.md` (five main changes, smaller
-  fixes, a `[COMPLETAR]` list). Nothing from it has been built.
+  fixes, a `[COMPLETAR]` list). Built and merged the same day: PRs 34 (small fixes), 35 (lighter
+  film: `obra-film-v2-540.mp4`, `obra-film-v2-720.mp4`, pause button) and 36 (shorter form). See STATUS.md.
 - Source media, two copies: working copy `C:\dev\.cache\obra-hero` (a cache folder: may be
   cleaned) and archive copy `E:\ai work\Artifacts\obra\2026-12-01\hero-sources`
   (`src` = still PNGs, `vid` = raw Kling clips and `film-master.mp4`, `encoded-video` = the
