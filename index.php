@@ -57,7 +57,6 @@ $business = [
     'description' => 'Constructora en ' . $config['area'] . ': casas llave en mano, quintas, piscinas, quinchos, reformas y obras comerciales construidas de principio a fin.',
     'areaServed' => $areaServed,
     'knowsLanguage' => 'es',
-    'priceRange' => 'PYG',
 ];
 if (obra_phone_ready($config)) { $business['telephone'] = '+' . $config['whatsapp']; }
 if ($config['email'] !== '') { $business['email'] = $config['email']; }

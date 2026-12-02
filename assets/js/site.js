@@ -25,7 +25,7 @@
       toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
       menu.classList.toggle('is-open', open);
       document.body.classList.toggle('menu-open', open);
-      if (open) menu.querySelector('a')?.focus();
+      if (open) menu.querySelector('a')?.focus({ preventScroll: true });
     });
     menu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
     addEventListener('resize', () => { if (desktop()) closeMenu(); });
