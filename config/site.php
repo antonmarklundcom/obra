@@ -41,8 +41,8 @@ $config = [
         // live_paths: paginas internas confirmadas con HEAD 200. Un enlace contextual con 'path' fuera de esta lista queda como texto.
         'arq' => ['url' => 'https://arq.com.py/', 'live' => true, 'live_paths' => []],
         'carpinteria' => ['url' => 'https://carpinteria.com.py/', 'live' => true, 'live_paths' => []],
-        'pozo' => ['url' => 'https://pozo.com.py/', 'live' => false],
-        'prestamo' => ['url' => 'https://prestamo.com.py/', 'live' => false],
+        'pozo' => ['url' => 'https://pozo.com.py/', 'live' => true, 'live_paths' => []],
+        'prestamo' => ['url' => 'https://prestamo.com.py/', 'live' => true, 'live_paths' => []],
     ],
 ];
 
