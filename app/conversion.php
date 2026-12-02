@@ -116,7 +116,7 @@ function obra_quote_url(?string $slug = null, ?string $child = null, string $ori
     return '/cotizar/' . ($query ? '?' . http_build_query($query) : '');
 }
 
-// Consultas chicas: terreno y financiacion son opcionales. Fuente unica; site.js lee las listas del <form>.
+// Consultas chicas: el bloque terreno y financiacion (siempre opcional) arranca cerrado. Fuente unica; site.js lee las listas del <form>.
 /** @return array{services: list<string>, specialties: list<string>} */
 function obra_small_enquiry_lists(): array
 {

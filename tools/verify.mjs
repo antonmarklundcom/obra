@@ -145,7 +145,7 @@ try {
     if (hp.status !== 303 || hp.location !== '/gracias/') formFail.push(`honeypot -> ${hp.location}`);
     const fast = await post(b, { ...valid, started_at: String(Math.floor(Date.now() / 1000)) });
     if (!/error=tiempo/.test(fast.location)) formFail.push(`too fast -> ${fast.location}`);
-    for (const k of ['name', 'phone', 'service', 'location', 'terrain', 'financing', 'message', 'consent']) {
+    for (const k of ['name', 'phone', 'service', 'location', 'message', 'consent']) {
       const d = { ...valid }; delete d[k];
       const m = await post(b, d);
       if (m.status !== 303 || !/^\/cotizar\/\?error=campos/.test(m.location)) formFail.push(`missing ${k} -> ${m.location}`);
@@ -159,6 +159,20 @@ try {
     if (!/error=campos/.test(foreign.location)) formFail.push(`non-PY phone -> ${foreign.location}`);
     const evil = await post(b, { ...valid, name: '', return_path: 'https://evil.example/' });
     if (!evil.location.startsWith('/cotizar/?error=campos')) formFail.push(`off-site return_path -> ${evil.location}`);
+    // Terreno y financiacion son opcionales para toda consulta, pero un valor fuera de la lista sigue siendo error.
+    for (const k of ['terrain', 'financing']) {
+      const bad = await post(b, { ...valid, [k]: 'cualquiera' });
+      if (!/^\/cotizar\/\?error=campos/.test(bad.location)) formFail.push(`invalid ${k} -> ${bad.location}`);
+    }
+    const bare = { ...valid }; delete bare.terrain; delete bare.financing;
+    const bareSent = await post(b, bare);
+    if (!/^\/gracias\/\?recibo=[a-f0-9]{32}$/.test(bareSent.location)) formFail.push(`without terrain/financing -> ${bareSent.location}`);
+    else {
+      const bareReceipt = await (await fetch(b + bareSent.location, { headers: { Cookie: bareSent.cookie } })).text();
+      const bareWa = bareReceipt.match(/href="(https:\/\/wa\.me\/[^\"]+)"/g)?.find(v => v.includes('Prueba%20QA')) || '';
+      const bareText = bareWa ? new URL(bareWa.slice(6, -1).replace(/&amp;/g, '&')).searchParams.get('text') || '' : '';
+      if (!bareReceipt.includes('data-thanks="crm-confirmado"') || !bareText.includes('Luque') || /Terreno:|Financiación:/.test(bareText)) formFail.push('submit without terrain/financing: wrong receipt or WA text keeps empty lines');
+    }
     const small = { ...valid, service: 'techos', specialty: 'goteras', origin_path: '/techos/goteras/' };
     delete small.terrain; delete small.financing;
     const repair = await post(b, small);

@@ -469,17 +469,18 @@ function obra_page_contact(array $config, array $content, array $route): void
     $tel = obra_tel_href($config);
     $hasDetails = $wa || $config['email'] !== '' || $config['legal_address'] !== '';
     ?>
-<header class="contact-hero"><div><p class="eyebrow">Cotizar</p><h1><?= h($route['h1']) ?>
-</h1><p>Decinos qué querés hacer, dónde queda y cómo pensás financiarlo. No hace falta tener todas las decisiones tomadas: con eso ya te decimos cómo seguir.</p><p><a class="btn btn-primary" href="#formulario">Completar mi consulta ↓</a></p><?php if ($wa): ?>
+<header class="contact-hero contact-hero-first"><div><p class="eyebrow">Cotizar</p><h1><?= h($route['h1']) ?>
+</h1><p>Decinos qué querés hacer, dónde queda y cómo pensás financiarlo. No hace falta tener todas las decisiones tomadas: con eso ya te decimos cómo seguir.</p></div></header>
+<section class="contact-layout contact-layout-first section" id="formulario" aria-labelledby="formulario-titulo"><div><h2 class="contact-form-title" id="formulario-titulo">Contanos tu proyecto.</h2><?php obra_contact_form($config, $content); ?>
+</div><div class="contact-side"><aside class="contact-checklist"><strong>Lo que ayuda tener a mano</strong><span>01 · Tipo de obra</span><span>02 · Ciudad y barrio</span><span>03 · Medidas aproximadas o planos</span><span>04 · Fotos del terreno o del estado actual</span><span>05 · Cómo pensás financiar y para cuándo</span></aside>
+<aside class="contact-details"><h2>Contacto directo</h2><?php if ($wa): ?>
 <div class="action-row"><a class="btn btn-whatsapp" href="<?= h($wa) ?>
 "<?= obra_wa_attrs('hero') ?>
 >Escribinos por WhatsApp <span aria-hidden="true">↗</span></a><?php if ($tel !== ''): ?>
 <a class="btn btn-call" href="<?= h($tel) ?>
 ">Llamar <span aria-hidden="true">☎</span></a><?php endif; ?>
 </div><?php endif; ?>
-</div><aside><strong>Lo que ayuda tener a mano</strong><span>01 · Tipo de obra</span><span>02 · Ciudad y barrio</span><span>03 · Medidas aproximadas o planos</span><span>04 · Fotos del terreno o del estado actual</span><span>05 · Cómo pensás financiar y para cuándo</span></aside></header>
-<section class="contact-layout section" id="formulario"><div><p class="eyebrow">Formulario</p><h2>Contanos tu proyecto.</h2><?php obra_contact_form($config, $content); ?>
-</div><aside class="contact-details"><h2>Contacto directo</h2><?php if ($hasDetails): ?>
+<?php if ($hasDetails): ?>
 <dl><?php if ($wa): ?>
 <div><dt>WhatsApp</dt><dd><a href="<?= h($wa) ?>
 "<?= obra_wa_attrs('contact-aside') ?>
@@ -499,7 +500,7 @@ function obra_page_contact(array $config, array $content, array $route): void
 <div><dt>Zona</dt><dd><?= h($config['area']) ?>
 . Otras zonas, según proyecto.</dd></div></dl><?php else: ?>
 <p>Por ahora atendemos consultas únicamente a través de este formulario.</p><?php endif; ?>
-<p class="contact-note">Respondemos en horario comercial. Si tu obra es urgente, decilo en el mensaje y lo priorizamos.</p></aside></section><?php
+<p class="contact-note">Respondemos en horario comercial. Si tu obra es urgente, decilo en el mensaje y lo priorizamos.</p></aside></div></section><?php
 }
 
 /**
@@ -586,7 +587,9 @@ function obra_page_thanks(array $config, array $route): void
 "><span aria-hidden="true"><?= $message[2] ? 'OK' : '?' ?>
 </span><div><p class="eyebrow">Resultado del envío</p><h1><?= h($message[0]) ?>
 </h1><p><?= h($message[1]) ?>
-</p><div class="action-row"><?php if ($wa): ?>
+</p><?php if ($message[2]): ?>
+<p>Con lo que nos contaste vemos cómo seguir con tu obra. Si tenés fotos o medidas aproximadas, mandalas por WhatsApp desde el botón de abajo, en el mismo chat que el resumen de tu consulta.</p><?php endif; ?>
+<div class="action-row"><?php if ($wa): ?>
 <a class="btn btn-whatsapp" href="<?= h($wa) ?>
 "<?= obra_wa_attrs('thanks', $valid ? $receipt['service'] : null) ?>
 ><?= $message[2] ? 'Seguir por WhatsApp' : 'Enviar directamente por WhatsApp' ?>

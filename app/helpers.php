@@ -122,7 +122,12 @@ function obra_wa_form_text(array $values): string
     $template = (string) (obra_wa_messages()['form'] ?? "Hola, soy {name}. Completé el formulario de obra.com.py desde {page}.\nObra: {service}\nUbicación: {location}\nTerreno: {terrain}\nFinanciación: {financing}\nProyecto: {project}");
     $pairs = [];
     foreach ($values as $key => $value) { $pairs['{' . $key . '}'] = (string) $value; }
-    return strtr($template, $pairs);
+    // Una linea cuyo dato quedo vacio (terreno o financiacion sin responder) no se imprime.
+    $lines = array_filter(explode("\n", $template), static function (string $line) use ($pairs): bool {
+        foreach ($pairs as $placeholder => $value) { if ($value === '' && str_contains($line, $placeholder)) { return false; } }
+        return true;
+    });
+    return strtr(implode("\n", $lines), $pairs);
 }
 
 /** @param array<string, mixed> $config */

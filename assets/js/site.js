@@ -127,11 +127,8 @@
     const smallSpecialties = (form.dataset.smallSpecialties || '').split(' ').filter(Boolean);
     const updateProjectFields = () => {
       const small = smallServices.includes(service?.value) || smallSpecialties.includes(specialty?.value);
-      form.querySelectorAll('[name="terrain"],[name="financing"]').forEach(input => { input.required = !small; });
       const details = form.querySelector('[data-project-details]');
       if (details) details.open = !small || !!details.querySelector('[aria-invalid="true"]');
-      const status = form.querySelector('[data-details-status]');
-      if (status) status.textContent = small ? '(opcional para esta consulta)' : '(para planificar la obra)';
     };
     service?.addEventListener('change', () => {
       if (specialty && service.value !== initialService) { specialty.value = ''; form.querySelector('.form-specialty')?.remove(); }

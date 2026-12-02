@@ -10,7 +10,7 @@
 ## Leads y medición
 
 - [ ] Crear la entrada del sitio en VenderCRM y guardar la API key solo en `config/local.php`.
-- [ ] Enviar un lead real y verificar contacto, negocio y los campos `terrain` y `financing` en `fields`.
+- [ ] Enviar un lead real y verificar contacto, negocio y los campos `terrain` y `financing` en `fields` (vacíos si no se respondieron).
 - [ ] Verificar que llega el aviso por email (`mail()` de Hostinger) al buzón configurado.
 - [-] GA4: omitido por decisión de Anton (`analytics_id` queda vacío; no se carga Google Analytics).
 - [ ] Probar el envío desde Chrome: la redirección a `wa.me` depende de `form-action` en la CSP.
@@ -48,7 +48,7 @@ Cuando el CRM no acepta un lead, `form.php` lo guarda en `storage/leads-pending/
 - [x] Menú de servicios en tres niveles y menú de guías, verificados en escritorio y móvil.
 - [x] SEO técnico: canonical, 301 sin barra final y desde URLs viejas, sitemap dinámico con lastmod, schemas `GeneralContractor` + `Service` + `FAQPage` + `BreadcrumbList`.
 - [x] Responsive verificado a 390 y 1280 px, sin scroll horizontal.
-- [x] Formulario con validación, honeypot, dos preguntas de calificación y salto a CRM + email + WhatsApp.
+- [x] Formulario con validación, honeypot, dos preguntas de calificación opcionales y salto a CRM + email + WhatsApp.
 - [x] `tools/qa.ps1` y `tools/package-hostinger.ps1` ejecutados con éxito.
 - [ ] Publicación en Hostinger no realizada ni verificada.
 
