@@ -55,8 +55,22 @@ Its techniques are taken from section 1 of the method file, which was written fr
 
 ## Film mode (homepage, 2026-12-01)
 Anton rejected the scroll-driven hero for the homepage (too slow). The homepage now uses
-`modes.film` in `app/hero/recorrido.json`: one looping film, `obra-film-{1080,720}.mp4`,
-with cue times for the stage label. `obra_hero_recorrido()` takes the mode from its caller:
+`modes.film` in `app/hero/recorrido.json`: one looping film with cue times for the stage label.
+Files (since 2026-12-01, PR "fix/hero-film-light-20261201"):
+- `obra-film-v2-540.mp4` (960x540, 2.06 MB, ~1.05 Mbit/s): phones (smaller screen side under
+  600 px, or a stage narrower than 760 px).
+- `obra-film-v2-720.mp4` (1280x720, 3.70 MB, ~1.9 Mbit/s): tablets and laptops (was
+  `obra-film-720.mp4`, 6.1 MB, removed).
+- `obra-film-1080.mp4` (12.1 MB): unchanged; wide screens only. A 4 Mbit/s re-encode smeared
+  the grass in the fast descent, so it was kept.
+New file names on purpose: `.htaccess` caches mp4 for 30 days with no version in the URL.
+Encode: `bash C:/dev/.cache/obra-hero/encode-film.sh` from the repo root (two-pass x264 from
+`film-master.mp4`, which is already graded; `-preset veryslow -b:v 1100k -maxrate 1300k
+-bufsize 1000k` for 540, `-b:v 2000k -maxrate 2300k -bufsize 1800k` for 720, `-g 96`, no audio,
+yuv420p, faststart). Frame count (377) and duration (15.708 s) match the master, so the cues hold.
+Player: save-data, 2g and 3g get the still only. A pause/play button (`[data-rc-pause]`, names
+"Pausar el video" / "Reproducir el video" from `data-label-*` in `app/hero.php`) appears only
+while the film plays; a visitor's pause is not undone by the out-of-view or tab logic. `obra_hero_recorrido()` takes the mode from its caller:
 `film` on "/", `scroll` on "/recorrido/". The scroll config stays at the top level of the JSON.
 The film is cut with ffmpeg from the raw clips in `C:/dev/.cache/obra-hero/vid`
 (aereo 2.8x, first 3.2 s of descenso 2.2x, the four stages 2.2x, 3.2 s hold, 0.7 s fade back

@@ -165,7 +165,7 @@ function obra_hero_recorrido(array $config, string $path, array $opts, string $m
 <?= $copyHtml ?>
 <?php if ($film): ?>
 <div class="rc-hud" data-rc-hud>
-<?= $hudHtml ?></div>
+<?= $hudHtml ?><button type="button" class="rc-pause" data-rc-pause data-label-pause="Pausar el video" data-label-play="Reproducir el video" hidden><span class="rc-sr">Pausar el video</span></button></div>
 </div>
 <?php else: ?>
 <div class="rc-hud" data-rc-hud>
