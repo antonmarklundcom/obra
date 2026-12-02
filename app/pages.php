@@ -448,7 +448,7 @@ function obra_page_process(array $config, array $content, array $route): void
     $steps = count($content['process']);
     ?>
 <header class="page-hero dark"><div><p class="eyebrow">Método de trabajo</p><h1><?= h($route['h1']) ?>
-</h1><p>Ordenamos alcance, responsabilidades y decisiones antes de mover materiales y equipos. Así el presupuesto se cumple y las sorpresas se conversan antes, no después.</p></div><div class="process-line" aria-hidden="true"><?php for ($i = 0; $i < $steps; $i++): ?>
+</h1><p>Ordenamos alcance, responsabilidades y decisiones antes de mover materiales y equipos. Así el presupuesto parte de una base clara y las sorpresas se conversan antes, no después.</p></div><div class="process-line" aria-hidden="true"><?php for ($i = 0; $i < $steps; $i++): ?>
 <i></i><?php endfor; ?>
 </div></header>
 <?php obra_process_section($content['process']); ?>
