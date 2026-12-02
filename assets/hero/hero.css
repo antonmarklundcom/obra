@@ -142,6 +142,15 @@
 .rc-film .rc-plane img,.rc-film .rc-plane video{object-position:var(--rc-focus,50%) 50%} /* focusPortrait del JSON */
 .rc-film .rc-fallback{display:none}
 @media (prefers-reduced-motion:reduce){.rc-film .rc-fallback{display:block}}
+/* Pausar / reproducir (solo con pelicula: hero.js quita [hidden]). Arriba a la derecha del video, lejos del texto, la etiqueta y el boton de WhatsApp. */
+.rc-pause{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+  border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(14,12,9,.6);color:#fff;cursor:pointer;pointer-events:auto}
+.rc-pause:hover{background:rgba(14,12,9,.85)}
+.rc-pause[hidden]{display:none}
+.rc-pause:before{content:"";box-sizing:border-box;width:12px;height:14px;border-left:4px solid #fff;border-right:4px solid #fff} /* dos barras: pausar */
+.rc-pause.is-paused:before{width:0;height:0;margin-left:3px;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #fff} /* triangulo: reproducir */
+@media (min-width:640px){.rc-pause{top:14px;right:16px}}
+@media (min-width:1024px){.rc-pause{top:16px;right:max(24px,calc((100% - var(--max))/2))}}
 @media (max-width:1023px) and (max-height:700px){ /* pantallas cortas: etiqueta en una sola fila, para que el texto quepa */
   .rc-film{--rc-hud-h:50px}
   .rc-film .rc-label{margin-bottom:.4rem}
