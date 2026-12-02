@@ -9,9 +9,10 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:92px;overflow-x:hidden;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;overflow-x:hidden}
-body.menu-open{overflow:hidden}
+html{scroll-behavior:smooth;scroll-padding-top:92px;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
+/* clip, no hidden: hidden en body lo vuelve contenedor de scroll y el header deja de ser sticky */
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;overflow-x:clip}
+html:has(body.menu-open){overflow:hidden}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-decoration:none}
 p a,li a,dd a{text-decoration:underline;text-underline-offset:.15em}
@@ -31,7 +32,8 @@ p{color:var(--muted)}
 .action-row{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
 .btn{min-height:52px;display:inline-flex;align-items:center;justify-content:center;gap:1rem;border:1px solid transparent;padding:.85rem 1.4rem;font-size:.86rem;font-weight:800;letter-spacing:.03em;cursor:pointer;transition:transform .25s var(--ease),background .25s,color .25s,border-color .25s}
 .btn:hover{transform:translateY(-2px)}
-.btn:focus-visible,.text-link:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acid);outline-offset:3px}
+/* Foco en dos tonos: anillo oscuro visible sobre fondos claros, borde dorado interior visible sobre fondos oscuros. */
+.btn:focus-visible,.text-link:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px var(--acid)}
 .btn-primary{background:var(--rust);color:#fff}
 .btn-primary:hover{background:var(--rust-dark)}
 .btn-light{background:var(--surface);color:var(--ink);border-color:rgba(27,27,24,.15)}
@@ -515,6 +517,8 @@ p{color:var(--muted)}
 .footer-grid{--tap:44px}
 .footer-grid>div,.footer-grid>nav{gap:0}
 .check{min-height:44px;align-items:center}
-.check input{width:24px;height:24px;flex:none}
+.check input,.contact-form .check input{width:24px;height:24px;min-height:24px;flex:none}
 .check a{display:inline;min-height:0}
 .footer-group a{min-height:44px}
+/* Migas: area tactil de 44 px de alto sin mover el diseno (padding compensado con margen negativo) */
+.breadcrumbs a{display:inline-block;padding:14px 8px;margin:-14px -8px}

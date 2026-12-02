@@ -4,12 +4,12 @@ declare(strict_types=1);
 // Servicio (hub) /comerciales/. Sin precios, sin plazos fijos, sin datos inventados.
 return [
         'name' => 'Obras comerciales',
-        'updated' => '2026-10-01',
-        'short' => 'Locales, oficinas y consultorios preparados para operar en fecha.',
+        'updated' => '2026-12-01',
+        'short' => 'Locales, oficinas y consultorios, con la obra planificada por etapas hacia tu fecha de apertura.',
         'title' => 'Obras comerciales y adecuación de locales en Paraguay | Obra',
         'description' => 'Obras comerciales y adecuación de locales, oficinas y consultorios en Asunción y Gran Asunción: obra civil, instalaciones y terminaciones coordinadas.',
         'h1' => 'Obras comerciales y adecuación de locales en Paraguay',
-        'kicker' => 'Un espacio listo para trabajar, en fecha',
+        'kicker' => 'Un espacio para trabajar, planificado hacia tu fecha de apertura',
         'includes' => ['Relevamiento del local o inmueble', 'Demoliciones, divisiones y obra civil', 'Instalaciones eléctricas, sanitarias y de datos', 'Pisos, cielorrasos, iluminación y terminaciones', 'Planificación por etapas con fecha objetivo'],
         'ideal' => ['Alquilaste un local y necesitás adaptarlo.', 'Querés remodelar una oficina o un consultorio.', 'La operación requiere instalaciones o sectores nuevos.', 'Buscás un solo responsable de obra y terminaciones.'],
         'faqs' => [

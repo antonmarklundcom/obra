@@ -28,6 +28,8 @@ if (outArg !== null && outArg === '') fail('--out needs a path.');
 const stamp = new Date();
 const pad = (n) => String(n).padStart(2, '0');
 const today = stamp.getFullYear() + '-' + pad(stamp.getMonth() + 1) + '-' + pad(stamp.getDate());
+// version.txt dentro del zip lleva la fecha del build (el archivo versionado no cambia); asi /version.txt confirma el deploy.
+const VERSION_STAMP = Buffer.from('live-check r' + today.replaceAll('-', '') + ' obra\n', 'utf8');
 const destination = outArg !== null
   ? resolve(process.cwd(), outArg)
   : resolve(workspaceRoot, 'obra-com-py-hostinger-ready-' + today + '.zip');
@@ -81,6 +83,7 @@ for (const f of files) {
   }
 }
 if (files.length === 0) fail('No files to package.');
+if (!files.includes('version.txt')) fail('version.txt is not tracked: the deploy marker would be missing.');
 if (files.length > 65535) fail('Too many files for a plain zip.');
 
 // --- Escritura del zip ---
@@ -116,7 +119,7 @@ for (const rel of files) {
   let st;
   try { st = lstatSync(source); } catch { fail('Missing package file: ' + rel); }
   if (!st.isFile()) fail('Missing package file: ' + rel + ' (not a regular file)');
-  const data = readFileSync(source);
+  const data = rel === 'version.txt' ? VERSION_STAMP : readFileSync(source);
   if (data.length >= 0xffffffff || offset >= 0xffffffff) fail('File too large for a plain zip: ' + rel);
   const deflated = deflateRawSync(data, { level: 9 });
   const useDeflate = data.length > 0 && deflated.length < data.length;
@@ -124,7 +127,7 @@ for (const rel of files) {
   const method = useDeflate ? 8 : 0;
   const crc = crc32(data);
   const nameBuf = Buffer.from(rel, 'utf8');
-  const { date, time } = dosDateTime(st.mtime);
+  const { date, time } = dosDateTime(rel === 'version.txt' ? stamp : st.mtime);
 
   const local = Buffer.alloc(30);
   local.writeUInt32LE(0x04034b50, 0);
@@ -199,4 +202,5 @@ if (count !== names.length) fail('Entry count mismatch in written zip.');
 if (bad.length > 0) fail('Zip contains backslash entries: ' + bad.join(', '));
 
 console.log('Entries: ' + count);
+console.log('version.txt: ' + VERSION_STAMP.toString('utf8').trim());
 console.log(destination);
